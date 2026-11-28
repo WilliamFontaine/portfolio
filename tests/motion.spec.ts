@@ -168,6 +168,21 @@ test.describe('with motion', () => {
     }
   })
 
+  test('reaching a further stage leaves a single beacon', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.goto('/')
+    const line = reading(page)
+    await expect(line).toHaveAttribute('data-ready')
+    for (const id of ['realisations', 'a-propos']) {
+      await line.locator(`a[href="#${id}"]`).click()
+      await expect(page.locator(`#${id}`)).toBeInViewport()
+      await scrollSettled(page)
+      await page.clock.runFor(150)
+      await expect(line.locator(`a[href="#${id}"]`)).toHaveAttribute('data-ping')
+    }
+    await expect(line.locator('[data-ping]')).toHaveCount(1)
+  })
+
   for (const width of [360, 390, 1440]) {
     test(`stages stay at least 20px apart at ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 })

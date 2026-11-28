@@ -127,7 +127,7 @@ const layers = [
   const reach = (stage: Stage) => {
     clearTimeout(sayTimer)
     saying = stage
-    stage.mark.removeAttribute('data-ping')
+    for (const { mark } of stages) mark.removeAttribute('data-ping')
     // Without a style flush between removing and setting it, the beacon would not restart.
     void stage.mark.offsetWidth
     stage.mark.toggleAttribute('data-ping', true)
