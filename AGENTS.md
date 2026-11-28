@@ -82,3 +82,4 @@ La fixture automatique de Playwright relève toute requête `/cdn-cgi/`, tout co
 - `public/_headers` : un seul bloc par motif (cloudflare/workers-sdk#17139), `_astro/*` en cache d'un an y compris sa 404 (un fichier disparu pendant la propagation d'un déploiement), accepté.
 - `public/signature/` : les images de la signature mail de William, appelées par leur URL depuis chaque mail envoyé. Ni renommer ni déplacer.
 - Sous un agent, `astro dev` d'Astro 7 se détache (`ASTRO_DEV_BACKGROUND`) et s'arrête par `pnpm exec astro dev stop`.
+- `prefers-reduced-motion` vaut aussi à l'impression, où rien ne défile : un état caché en attente (`data-pending`) ou une arrivée en pause se garde par `not-print:`, sinon il s'imprime vide (`motion.spec.ts`).
