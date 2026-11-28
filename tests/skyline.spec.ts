@@ -53,3 +53,16 @@ test('fill skyline ids derive from its id prop', async ({ page }) => {
   await page.goto('/')
   await expect(page.locator('#gradient-hero')).toHaveCount(1)
 })
+
+// A control point outside its segment draws a loop on the line.
+test('the line never doubles back on itself', async ({ page }) => {
+  await page.goto('/')
+  const d = (await page.locator('#top svg[data-sky] path').last().getAttribute('d'))!
+  const numbers = d.match(/-?[\d.]+/g)!.map(Number)
+  const backwards: number[] = []
+  for (let i = 2; i + 5 < numbers.length; i += 6) {
+    const [x0, c1, c2, x1] = [numbers[i - 2]!, numbers[i]!, numbers[i + 2]!, numbers[i + 4]!]
+    if (c1 < x0 || c1 > x1 || c2 < x0 || c2 > x1) backwards.push(x1)
+  }
+  expect(backwards).toEqual([])
+})
