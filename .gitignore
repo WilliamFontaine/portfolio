@@ -1,0 +1,9 @@
+.astro/
+.wrangler/
+dist/
+node_modules/
+test-results/
+screenshots/
+.lighthouseci/
+.DS_Store
+playwright-report/
