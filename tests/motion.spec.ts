@@ -566,6 +566,32 @@ test.describe('with the arrival script on real frames', () => {
     })
   }
 
+  // A busy page may hand several intersections to one callback, the oldest first.
+  test('the arrival follows the latest of the intersections handed over together', async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      const held: (() => void)[] = []
+      Object.assign(window, { release: () => held.splice(0).forEach((deliver) => deliver()) })
+      window.IntersectionObserver = class extends IntersectionObserver {
+        constructor(callback: IntersectionObserverCallback, options?: IntersectionObserverInit) {
+          const batch: IntersectionObserverEntry[] = []
+          super((entries, observer) => {
+            if (!batch.length) held.push(() => callback(batch.splice(0), observer))
+            batch.push(...entries)
+          }, options)
+        }
+      }
+    })
+    await page.goto('/')
+    await expect.poll(() => states(page)).toEqual(['paused', 'paused', 'paused', 'paused'])
+    await frames(page)
+    await sky(page).scrollIntoViewIfNeeded()
+    await scrollSettled(page)
+    await page.evaluate(() => (window as unknown as { release: () => void }).release())
+    await expect.poll(() => running(page)).toBe(0)
+  })
+
   test('the arrival waits until half the line shows above the reading line', async ({ page }) => {
     await page.goto('/')
     await expect.poll(() => states(page)).toEqual(['paused', 'paused', 'paused', 'paused'])

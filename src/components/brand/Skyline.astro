@@ -94,8 +94,9 @@ const viewBox = `0 0 ${W} ${H}`
     for (const sky of document.querySelectorAll('[data-arrival]')) {
       for (const animation of sky.getAnimations({ subtree: true })) animation.pause()
       const wait = new IntersectionObserver(
-        ([entry]) => {
-          if (entry!.intersectionRatio < 0.5) return
+        (entries) => {
+          // A busy page hands several entries over at once, the oldest first.
+          if (entries.at(-1)!.intersectionRatio < 0.5) return
           wait.disconnect()
           // Live animations only: a switch of the motion preference meanwhile replaces them.
           if (motion.matches)
