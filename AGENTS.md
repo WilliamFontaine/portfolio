@@ -10,13 +10,13 @@ La conception (identité, textes, maquette) vit dans le dépôt privé `freelanc
 
 La pile est récente : ses versions diffèrent de ce que la mémoire ou les anciennes docs suggèrent.
 
-| Version               | Ce qui change                                                                                                          |
-| --------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| Astro 7               | Compilateur Rust strict (un HTML invalide échoue au build) ; `compressHTML: 'jsx'` par défaut                          |
-| Tailwind 4            | Config en CSS, pas de `tailwind.config` ; `source("..")` est relatif au fichier CSS ; `@theme` jamais dans un `@media` |
-| Node 26 / pnpm 12     | `.nvmrc` fait foi (local et CI) ; pas de Corepack ; `packageManager` épingle pnpm                                      |
-| TypeScript 6          | Imposé par `@astrojs/check` et `typescript-eslint`, qui refusent TypeScript 7                                          |
-| Cloudflare `_headers` | Un seul bloc par chemin : deux blocs sur le même chemin ne fusionnent pas                                              |
+| Version               | Ce qui change                                                                                                                                              |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Astro 7               | Compilateur Rust strict : une balise non fermée explicitement échoue au build, mais un `<script>` après `</html>` passe ; `compressHTML: 'jsx'` par défaut |
+| Tailwind 4            | Config en CSS, pas de `tailwind.config` ; `source("..")` est relatif au fichier CSS ; `@theme` jamais dans un `@media`                                     |
+| Node 26 / pnpm 12     | `.nvmrc` fait foi (local et CI) ; pas de Corepack ; `packageManager` épingle pnpm                                                                          |
+| TypeScript 6          | Imposé par `@astrojs/check` et `typescript-eslint`, qui refusent TypeScript 7                                                                              |
+| Cloudflare `_headers` | Un seul bloc par chemin : deux blocs sur le même chemin ne fusionnent pas                                                                                  |
 
 Pour toute question Astro, interroger le serveur MCP de la doc (`.mcp.json`, `astro-docs`) plutôt que la mémoire ; Claude Code demande l'approbation au premier usage.
 
