@@ -24,7 +24,7 @@ Pour toute question Astro, interroger le serveur MCP de la doc (`.mcp.json`, `as
 
 Astro ne réserve que `src/pages/` ; le reste est rangé par rôle, importé par l'alias `@/` (`tsconfig.json`, `paths`).
 
-- `components/site/` : en-tête, pied de page, ligne de lecture ; `home/` : sections de l'accueil ; `annex/` : pages annexes ; `brand/` : ligne des Puys et monogramme (`panorama-180.json` à côté de `Skyline`) ; `ui/` : briques génériques (`icons.ts` à côté d'`Icon`).
+- `components/site/` : en-tête, pied de page, ligne de lecture ; `home/` : sections de l'accueil ; `annex/` : pages annexes ; `brand/` : ligne des Puys et monogramme (`panorama-180.json` à côté de `Skyline`, et `sky-flow.ts`, plugin Tailwind qui en tire le masque et les distances de l'arrivée du remplissage) ; `ui/` : briques génériques (`icons.ts` à côté d'`Icon`).
 - `data/` : les YAML des collections de contenu (`content.config.ts`). `scripts/reveal.ts` : apparition au défilement. `site.ts` : e-mail, liens et sections.
 - `layouts/`, `styles/global.css`, `assets/` (images traitées par Astro).
 
@@ -68,7 +68,7 @@ La fixture automatique de Playwright relève toute requête `/cdn-cgi/`, tout co
 - **Textes validés** : aucun texte inventé ou réécrit. Un texte qui manque se fait valider d'abord.
 - **Confidentialité** : le dépôt est public. La règle sur ce qui peut y figurer est dans `profil/confidentialite.md` du dépôt privé `freelance` ; la lire avant d'ajouter un contenu qui touche un client.
 - **Aucune information datée** dans le contenu (âge, années d'expérience calculées, « depuis X ans »).
-- **CSP** : Astro pose la balise meta CSP (empreintes des scripts et styles). Aucun attribut `style="..."`, aucun `define:vars`.
+- **CSP** : Astro pose la balise meta CSP (empreintes des scripts et styles). Aucun attribut `style="..."`, aucun `define:vars` : les trois moteurs les refusent. Une image calculée passe par une URI `data:` dans la feuille de style (`img-src 'self' data:`).
 - **Largeurs et mouvement réduit** : tout écran se vérifie aux largeurs 360, 390, 768, 1280, 1440, 1920, 2560 et 3440, et avec `prefers-reduced-motion`.
 - **Jamais terminé sans l'avoir vu** : captures des surfaces touchées dans les deux thèmes, et vue sur un appareil réel avant de clore un chantier visuel.
 - **Typographie** : tiret simple, virgule ou parenthèses ; ni tiret cadratin ni demi-cadratin.

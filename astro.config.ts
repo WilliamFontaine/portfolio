@@ -8,6 +8,7 @@ export default defineConfig({
     csp: {
       directives: [
         "default-src 'self'",
+        "img-src 'self' data:",
         "object-src 'none'",
         "base-uri 'self'",
         "form-action 'none'",

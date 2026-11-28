@@ -63,6 +63,9 @@ async function expectPrintedWhole(page: Page) {
   for (const svg of await page.locator('svg[data-sky]').all()) {
     await expect(svg).toHaveCSS('clip-path', 'none')
   }
+  for (const layer of await page.locator('.sky-flow').all()) {
+    await expect(layer).toHaveCSS('mask-image', 'none')
+  }
 }
 
 // Scrolls until the given share of the hero line shows above the reading line, and returns that share.
@@ -83,10 +86,10 @@ test.describe('with reduced motion', () => {
     for (const svg of await page.locator('#top svg[data-sky]').all()) {
       await expect(svg).toHaveCSS('clip-path', 'none')
     }
-    const flow = page.locator('#flow-hero > g')
-    await expect(flow).toHaveAttribute('transform', 'translate(0 520)')
-    // WebKit does not map the transform attribute to the computed style: none means no CSS override.
-    await expect(flow).toHaveCSS('transform', /^(none|matrix\(1, 0, 0, 1, 0, 520\))$/)
+    for (const layer of await page.locator('#top .sky-flow, #top .sky-flow-fill').all()) {
+      await expect(layer).toHaveCSS('transform', 'none')
+      await expect(layer).toHaveCSS('mask-image', 'none')
+    }
     await expect(page.locator('#top [data-sky-tower]')).toHaveCSS('transform', 'none')
     expect(await page.evaluate(() => document.getAnimations().length)).toBe(0)
     await expect(page.locator('[data-reveal]')).not.toHaveCount(0)
@@ -126,7 +129,13 @@ test.describe('with motion', () => {
       await page.setViewportSize({ width, height: 900 })
       await page.goto('/')
       expect(await timing(page, 'draw')).toEqual({ duration, delay: 150 })
-      expect((await timing(page, 'rise')).delay).toBe(150 + duration / 2)
+      const rise = await timing(page, 'rise')
+      expect(rise.delay).toBe(150 + duration / 2)
+      // The fill flows once the line is drawn and the tower has risen, its front in view all along.
+      const flow = { duration: 1000, delay: 150 + duration }
+      expect(rise.delay + rise.duration).toBeLessThanOrEqual(flow.delay)
+      expect(await timing(page, 'flow')).toEqual(flow)
+      expect(await timing(page, 'steady')).toEqual(flow)
       await settleArrival(page)
       await expect(page.locator('#top svg[data-sky]').first()).toHaveCSS('clip-path', 'none')
     })
@@ -448,7 +457,7 @@ test.describe('on a phone', () => {
           .map((animation) => `${(animation as CSSAnimation).animationName} ${animation.playState}`)
           .sort(),
       )
-    const waiting = ['draw paused', 'draw paused', 'fade paused', 'flow paused', 'rise paused']
+    const waiting = ['draw paused', 'fade paused', 'flow paused', 'rise paused', 'steady paused']
     await expect.poll(live).toEqual(waiting)
     await frames(page)
     expect(await live()).toEqual(waiting)
@@ -503,6 +512,31 @@ test.describe('on a phone', () => {
 
 test.describe('flow mask', () => {
   test.use({ reducedMotion: 'no-preference', screenshots: true })
+
+  // WebKit repaints a moving SVG mask on the main thread: the flow may only move layers.
+  test('the flow moves an image mask and its fill by transforms alone', async ({ page }) => {
+    await page.goto('/')
+    const animated = await sky(page).evaluate((element) =>
+      element
+        .getAnimations({ subtree: true })
+        .filter((animation) =>
+          ['flow', 'steady'].includes((animation as CSSAnimation).animationName),
+        )
+        .flatMap((animation) => (animation.effect as KeyframeEffect).getKeyframes())
+        .flatMap((keyframe) => Object.keys(keyframe))
+        .filter((key) => !['offset', 'computedOffset', 'easing', 'composite'].includes(key)),
+    )
+    expect(new Set(animated)).toEqual(new Set(['transform']))
+    await expect(sky(page).locator('mask')).toHaveCount(0)
+    await expect(sky(page).locator('.sky-flow')).toHaveCSS(
+      'mask-image',
+      /^url\("data:image\/svg\+xml/,
+    )
+    await settleArrival(page)
+    for (const layer of await sky(page).locator('.sky-flow, .sky-flow-fill').all()) {
+      await expect(layer).toHaveCSS('transform', 'none')
+    }
+  })
 
   for (const [width, height] of [
     [1440, 900],
