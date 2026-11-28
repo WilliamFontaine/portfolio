@@ -290,8 +290,19 @@ test.describe('not found', () => {
     await expect(page.getByRole('contentinfo')).toMatchAriaSnapshot(footer)
   })
 
+  // Common laptop windows, a 1366x768 screen giving the shortest, then larger screens.
   for (const [width, height] of [
     [390, 900],
+    [1024, 768],
+    [1280, 720],
+    [1366, 650],
+    [1440, 790],
+    [1536, 730],
+    [1024, 900],
+    [1440, 900],
+    [1920, 900],
+    [2560, 900],
+    [3440, 900],
     [2560, 1440],
   ] as const) {
     test(`the line rests on the footer at the bottom of a ${width}x${height} window`, async ({
@@ -299,6 +310,7 @@ test.describe('not found', () => {
     }) => {
       await page.setViewportSize({ width, height })
       await page.goto('/inexistant/')
+      expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(height)
       const { y, height: footerHeight } = await box(page.getByRole('contentinfo'))
       expect(y + footerHeight).toBe(height)
       const line = await box(page.locator('[data-arrival]'))
@@ -306,6 +318,35 @@ test.describe('not found', () => {
     })
   }
 })
+
+for (const width of [390, 1440]) {
+  test(`the legal contact email lines up with its label at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 })
+    await page.goto('/mentions-legales/')
+    const field = page.locator('dt', { hasText: 'Contact' }).locator('..')
+    const other = page.locator('dt', { hasText: 'SIREN' }).locator('..')
+    const link = field.getByRole('link')
+    const textTop = (locator: typeof link) =>
+      locator.evaluate((element) => {
+        const range = document.createRange()
+        range.selectNodeContents(element)
+        return range.getClientRects()[0]!.top
+      })
+    const label = field.locator('dt')
+    if (width >= 1024) expect(await textTop(link)).toBe(await textTop(label))
+    expect((await box(field)).height).toBe((await box(other)).height)
+    // The tap target still reaches 44 px around the link.
+    const { x, y, width: w, height: h } = await box(link)
+    for (const dy of [-(44 - h) / 2, h + (44 - h) / 2 - 1]) {
+      expect(
+        await page.evaluate(
+          ([px, py]) => document.elementFromPoint(px!, py!)?.closest('a')?.href ?? '',
+          [x + w / 2, y + dy],
+        ),
+      ).toMatch(/^mailto:/)
+    }
+  })
+}
 
 test('/404 is noindex too', async ({ page }) => {
   await page.goto('/404')

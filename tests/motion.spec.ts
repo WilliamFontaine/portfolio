@@ -1,5 +1,5 @@
 import type { Locator, Page } from '@playwright/test'
-import { arrived, box, capture, expect, test } from './fixtures'
+import { arrived, box, capture, expect, scrollToEnd, test } from './fixtures'
 
 const sky = (page: Page) => page.locator('#top [data-arrival]')
 const reading = (page: Page) => page.locator('[data-reading]')
@@ -27,6 +27,22 @@ const frames = (page: Page) =>
   page.evaluate(
     () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))),
   )
+
+// Waits for a rendering update without requestAnimationFrame, which a paused fake clock freezes.
+const rendered = (page: Page) =>
+  page.evaluate(
+    () =>
+      new Promise<void>((done) => {
+        const once = new IntersectionObserver(() => {
+          once.disconnect()
+          done()
+        })
+        once.observe(document.body)
+      }),
+  )
+
+const scrollTo = (page: Page, y: number) =>
+  page.evaluate((y) => window.scrollTo({ top: y, behavior: 'instant' }), y)
 
 // Like Safari, WebKit only tabs to links with Option held.
 const tab = (browserName: string) => (browserName === 'webkit' ? 'Alt+Tab' : 'Tab')
@@ -63,6 +79,9 @@ async function expectPrintedWhole(page: Page) {
   for (const svg of await page.locator('svg[data-sky]').all()) {
     await expect(svg).toHaveCSS('clip-path', 'none')
   }
+  for (const layer of await page.locator('.sky-flow').all()) {
+    await expect(layer).toHaveCSS('mask-image', 'none')
+  }
 }
 
 // Scrolls until the given share of the hero line shows above the reading line, and returns that share.
@@ -83,10 +102,10 @@ test.describe('with reduced motion', () => {
     for (const svg of await page.locator('#top svg[data-sky]').all()) {
       await expect(svg).toHaveCSS('clip-path', 'none')
     }
-    const flow = page.locator('#flow-hero > g')
-    await expect(flow).toHaveAttribute('transform', 'translate(0 520)')
-    // WebKit does not map the transform attribute to the computed style: none means no CSS override.
-    await expect(flow).toHaveCSS('transform', /^(none|matrix\(1, 0, 0, 1, 0, 520\))$/)
+    for (const layer of await page.locator('#top .sky-flow, #top .sky-flow-fill').all()) {
+      await expect(layer).toHaveCSS('transform', 'none')
+      await expect(layer).toHaveCSS('mask-image', 'none')
+    }
     await expect(page.locator('#top [data-sky-tower]')).toHaveCSS('transform', 'none')
     expect(await page.evaluate(() => document.getAnimations().length)).toBe(0)
     await expect(page.locator('[data-reveal]')).not.toHaveCount(0)
@@ -126,7 +145,13 @@ test.describe('with motion', () => {
       await page.setViewportSize({ width, height: 900 })
       await page.goto('/')
       expect(await timing(page, 'draw')).toEqual({ duration, delay: 150 })
-      expect((await timing(page, 'rise')).delay).toBe(150 + duration / 2)
+      const rise = await timing(page, 'rise')
+      expect(rise.delay).toBe(150 + duration / 2)
+      // The fill flows once the line is drawn and the tower has risen, its front in view all along.
+      const flow = await timing(page, 'flow')
+      expect(flow.delay).toBe(150 + duration)
+      expect(rise.delay + rise.duration).toBeLessThanOrEqual(flow.delay)
+      expect(await timing(page, 'steady')).toEqual(flow)
       await settleArrival(page)
       await expect(page.locator('#top svg[data-sky]').first()).toHaveCSS('clip-path', 'none')
     })
@@ -308,24 +333,71 @@ test.describe('with motion', () => {
     expect(accent.delay).toBeGreaterThan(Math.max(...delays))
   })
 
-  test('a block plays once it rises into the upper three quarters of the screen', async ({
+  test('while the page scrolls, a block plays once it rises above 85% of the screen', async ({
+    page,
+  }) => {
+    // A scroll that never ends: its end event swallowed, the fallback timer frozen below.
+    await page.addInitScript(() =>
+      addEventListener('scrollend', (event) => event.stopImmediatePropagation(), { capture: true }),
+    )
+    await page.setViewportSize({ width: 1440, height: 1200 })
+    await page.goto('/')
+    const block = page.locator('#competences [data-reveal]').first()
+    await expect(block).toHaveAttribute('data-pending')
+    await page.clock.pauseAt(Date.now() + 1000)
+    const top = await block.evaluate((element) => element.getBoundingClientRect().top + scrollY)
+    await scrollTo(page, top - 1200 * 0.88)
+    await rendered(page)
+    await rendered(page)
+    await expect(block).not.toHaveAttribute('data-in')
+    await expect(block).toHaveAttribute('data-pending')
+    await scrollTo(page, top - 1200 * 0.8)
+    await expect(block).toHaveAttribute('data-in')
+  })
+
+  test('once the scroll stops, a block that shows above the reading line plays', async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1440, height: 1200 })
     await page.goto('/')
     const block = page.locator('#competences [data-reveal]').first()
     await expect(block).toHaveAttribute('data-pending')
+    const band = (await box(reading(page))).height
     const top = await block.evaluate((element) => element.getBoundingClientRect().top + scrollY)
-    const scrollTo = (y: number) =>
-      page.evaluate((y) => window.scrollTo({ top: y, behavior: 'instant' }), y)
-    await scrollTo(top - 1200 * 0.85)
-    await frames(page)
-    await frames(page)
-    await expect(block).not.toHaveAttribute('data-in')
+    await scrollTo(page, top - 1200 + band - 1)
+    await scrollSettled(page)
+    await page.clock.runFor(300)
+    await rendered(page)
     await expect(block).toHaveAttribute('data-pending')
-    await scrollTo(top - 1200 * 0.6)
-    await expect(block).not.toHaveAttribute('data-pending')
+    await scrollTo(page, top - 1200 + band + 40)
+    await expect(block).toHaveAttribute('data-in')
   })
+
+  for (const [width, height] of [
+    [390, 844],
+    [1440, 900],
+  ] as const) {
+    test(`no block stays hidden above the reading line at rest at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height })
+      await page.goto('/')
+      await expect(reading(page)).toHaveAttribute('data-ready')
+      const limit = height - (await box(reading(page))).height
+      const hidden = () =>
+        page.locator('[data-pending]:not([data-in])').evaluateAll(
+          (blocks, limit) =>
+            blocks.filter((block) => {
+              const { top, bottom } = block.getBoundingClientRect()
+              return top < limit && bottom > 0
+            }).length,
+          limit,
+        )
+      await scrollToEnd(page, async () => {
+        await scrollSettled(page)
+        await page.clock.runFor(300)
+        await expect.poll(hidden).toBe(0)
+      })
+    })
+  }
 
   test('jumping to the end of the page plays every block left', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 1290 })
@@ -337,32 +409,63 @@ test.describe('with motion', () => {
     await expect(page.locator('[data-pending]')).toHaveCount(0)
   })
 
-  test('the reading band is frosted glass over the page', async ({ page }) => {
+  test('the reading band is frosted glass that fades out above the line', async ({ page }) => {
     await page.goto('/')
-    const band = reading(page).locator('> div').first()
-    await expect(band).toHaveCSS('backdrop-filter', 'blur(12px)')
-    expect(await band.evaluate((element) => getComputedStyle(element).backgroundColor)).toMatch(
+    const glass = reading(page).locator('> div').first()
+    await expect(glass).toHaveCSS('backdrop-filter', 'blur(12px)')
+    expect(await glass.evaluate((element) => getComputedStyle(element).backgroundColor)).toMatch(
       /[,/] 0\.7\)$/,
     )
+    await expect(glass).toHaveCSS('mask-image', /^linear-gradient\(to top, /)
+    expect((await box(reading(page))).y - (await box(glass)).y).toBe(24)
+    await expect(reading(page).locator('[data-marks]')).toHaveCSS('mask-image', 'none')
   })
 
-  test('the last footer link ends above the reading line', async ({ page }) => {
+  test('the reading band turns dark over the dark contact and footer', async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'light' })
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.goto('/')
+    await expect(reading(page)).toHaveAttribute('data-ready')
+    const glass = reading(page).locator('> div').first()
+    const ring = reading(page).locator('a[href="#top"] > span').first()
+    const light = 'rgb(250, 246, 243)'
+    const dark = 'rgb(18, 14, 12)'
+    const { height } = await box(reading(page))
+    const top = await page
+      .locator('#contact')
+      .evaluate((element) => element.getBoundingClientRect().top + scrollY)
+    await expect(ring).toHaveCSS('background-color', light)
+    // The band changes scheme once the island covers it to its middle.
+    await scrollTo(page, top - 900 + height / 2 - 4)
+    await expect(ring).toHaveCSS('background-color', light)
+    await scrollTo(page, top - 900 + height / 2 + 4)
+    await expect(ring).toHaveCSS('background-color', dark)
+    expect(await glass.evaluate((element) => getComputedStyle(element).backgroundColor)).toMatch(
+      /^(rgba\(18, 14, 12, 0\.7\)|oklab\(0\.1\d* )/,
+    )
+    await scrollTo(page, top + 10000)
+    await expect(ring).toHaveCSS('background-color', dark)
+    await scrollTo(page, 0)
+    await expect(ring).toHaveCSS('background-color', light)
+  })
+
+  test('the last footer link ends above the reading band', async ({ page }) => {
     await page.goto('/')
     // WebKit drops a wheel over the header while it arrives.
     await page.mouse.move(400, 400)
     await page.mouse.wheel(0, 20000)
     const link = page.getByRole('contentinfo').getByRole('link').last()
     await expect(reading(page)).toHaveAttribute('data-done')
-    const top = (await box(reading(page))).y
+    const top = (await box(reading(page).locator('> div').first())).y
     await expect
       .poll(async () => (await box(link)).y + (await box(link)).height)
       .toBeLessThanOrEqual(top)
   })
 
-  test('the reading line never covers the keyboard focus', async ({ page, browserName }) => {
+  test('the reading band never covers the keyboard focus', async ({ page, browserName }) => {
     await page.setViewportSize({ width: 1440, height: 900 })
     await page.goto('/')
-    const top = (await box(reading(page))).y
+    const top = (await box(reading(page).locator('> div').first())).y
     const focused = page.locator(':focus')
     for (const link of await page.getByRole('link').all()) {
       await page.keyboard.press(tab(browserName))
@@ -419,19 +522,88 @@ test.describe('with motion', () => {
   })
 })
 
-test.describe('on a phone', () => {
+test.describe('with the arrival script on real frames', () => {
   // The script's first-frame pause needs real frames, which Playwright's fake clock turns into timers.
-  test.use({ reducedMotion: 'no-preference', viewport: { width: 390, height: 900 } })
+  test.use({ reducedMotion: 'no-preference', viewport: { width: 390, height: 480 } })
 
-  test('the arrival waits until half the line shows above the reading line', async ({ page }) => {
+  // A small Android phone, Mobile Safari's visible viewport on common iPhones, a landscape tablet, then laptop windows.
+  for (const [width, height] of [
+    [360, 640],
+    [390, 664],
+    [393, 659],
+    [430, 739],
+    [1024, 768],
+    [1140, 800],
+    [1280, 720],
+    [1280, 800],
+    [1366, 650],
+    [1536, 730],
+  ] as const) {
+    test(`the arrival plays on landing at ${width}x${height}`, async ({ page }) => {
+      await page.setViewportSize({ width, height })
+      await page.goto('/')
+      // A waiting arrival stays paused and never ends: ending proves it played.
+      await expect.poll(() => running(page), { timeout: 10000 }).toBe(0)
+    })
+  }
+
+  for (const width of [390, 1024]) {
+    test(`below xl the card comes after the line, the title first in the DOM, at ${width}px`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 800 })
+      await page.goto('/')
+      await arrived(page)
+      const card = page.getByRole('complementary', { name: 'En bref' })
+      const line = await box(sky(page))
+      expect((await box(card)).y).toBeGreaterThan(line.y + line.height)
+      expect(
+        await card.evaluate(
+          (aside) =>
+            aside.compareDocumentPosition(document.querySelector('#top h1')!) &
+            Node.DOCUMENT_POSITION_PRECEDING,
+        ),
+      ).toBeTruthy()
+    })
+  }
+
+  // A busy page may hand several intersections to one callback, the oldest first.
+  test('the arrival follows the latest of the intersections handed over together', async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      const held: (() => void)[] = []
+      Object.assign(window, { release: () => held.splice(0).forEach((deliver) => deliver()) })
+      window.IntersectionObserver = class extends IntersectionObserver {
+        constructor(callback: IntersectionObserverCallback, options?: IntersectionObserverInit) {
+          const batch: IntersectionObserverEntry[] = []
+          super((entries, observer) => {
+            if (!batch.length) held.push(() => callback(batch.splice(0), observer))
+            batch.push(...entries)
+          }, options)
+        }
+      }
+    })
+    await page.goto('/')
+    await expect.poll(() => states(page)).toEqual(['paused', 'paused', 'paused', 'paused'])
+    await frames(page)
+    await sky(page).scrollIntoViewIfNeeded()
+    await scrollSettled(page)
+    await page.evaluate(() => (window as unknown as { release: () => void }).release())
+    await expect.poll(() => running(page)).toBe(0)
+  })
+
+  test('the arrival waits until 40 % of the line shows above the reading line', async ({
+    page,
+  }) => {
     await page.goto('/')
     await expect.poll(() => states(page)).toEqual(['paused', 'paused', 'paused', 'paused'])
     const { height } = await box(sky(page))
-    expect(await showSkyAbove(page, 0.3)).toBeLessThan(0.5)
-    expect(900 - (await box(sky(page))).y).toBeGreaterThan(height / 2)
+    expect(await showSkyAbove(page, 0.3)).toBeLessThan(0.4)
+    expect(480 - (await box(sky(page))).y).toBeGreaterThan(height / 2)
     await frames(page)
     expect(await states(page)).toEqual(['paused', 'paused', 'paused', 'paused'])
-    expect(await showSkyAbove(page, 0.7)).toBeGreaterThanOrEqual(0.5)
+    expect(await showSkyAbove(page, 0.7)).toBeGreaterThanOrEqual(0.4)
     await expect.poll(() => running(page)).toBe(0)
   })
 
@@ -448,7 +620,7 @@ test.describe('on a phone', () => {
           .map((animation) => `${(animation as CSSAnimation).animationName} ${animation.playState}`)
           .sort(),
       )
-    const waiting = ['draw paused', 'draw paused', 'fade paused', 'flow paused', 'rise paused']
+    const waiting = ['draw paused', 'fade paused', 'flow paused', 'rise paused', 'steady paused']
     await expect.poll(live).toEqual(waiting)
     await frames(page)
     expect(await live()).toEqual(waiting)
@@ -504,6 +676,31 @@ test.describe('on a phone', () => {
 test.describe('flow mask', () => {
   test.use({ reducedMotion: 'no-preference', screenshots: true })
 
+  // WebKit repaints a moving SVG mask on the main thread: the flow may only move layers.
+  test('the flow moves an image mask and its fill by transforms alone', async ({ page }) => {
+    await page.goto('/')
+    const animated = await sky(page).evaluate((element) =>
+      element
+        .getAnimations({ subtree: true })
+        .filter((animation) =>
+          ['flow', 'steady'].includes((animation as CSSAnimation).animationName),
+        )
+        .flatMap((animation) => (animation.effect as KeyframeEffect).getKeyframes())
+        .flatMap((keyframe) => Object.keys(keyframe))
+        .filter((key) => !['offset', 'computedOffset', 'easing', 'composite'].includes(key)),
+    )
+    expect(new Set(animated)).toEqual(new Set(['transform']))
+    await expect(sky(page).locator('mask')).toHaveCount(0)
+    await expect(sky(page).locator('.sky-flow')).toHaveCSS(
+      'mask-image',
+      /^url\("data:image\/svg\+xml/,
+    )
+    await settleArrival(page)
+    for (const layer of await sky(page).locator('.sky-flow, .sky-flow-fill').all()) {
+      await expect(layer).toHaveCSS('transform', 'none')
+    }
+  })
+
   for (const [width, height] of [
     [1440, 900],
     [2560, 1440],
@@ -535,10 +732,63 @@ test.describe('flow mask', () => {
           await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))
           return animations.map((animation) => animation.currentTime)
         }, time)
-        expect(times).toEqual([time, time, time, time])
+        expect(times).toHaveLength(4)
+        // Firefox hands back a coarsened currentTime (2099.98 for 2100).
+        for (const current of times) expect(current).toBeCloseTo(time, 1)
         await capture(sky(page), `motion-flow-${width}-${share * 100}-${browserName}`)
       })
     }
+  }
+})
+
+// WebKit runs module scripts before the stylesheet applies: a late stylesheet makes that race certain.
+test.describe('while the stylesheet loads', () => {
+  test.use({ reducedMotion: 'no-preference' })
+
+  test.beforeEach(async ({ page }) => {
+    await page.route('**/_astro/*.css', async (route) => {
+      await new Promise((done) => setTimeout(done, 200))
+      await route.continue()
+    })
+  })
+
+  test('no transition starts from the browser default styles', async ({ page }) => {
+    await page.addInitScript(() => {
+      const runs: string[] = ((window as unknown as { runs: string[] }).runs = [])
+      addEventListener('transitionrun', (event) => {
+        const target = event.target as Element
+        const mark = target.closest('[data-reading] a')?.getAttribute('href') ?? ''
+        runs.push(`${mark} ${target.tagName.toLowerCase()} ${event.propertyName}`.trim())
+      })
+    })
+    await page.goto('/')
+    await arrived(page)
+    await expect(reading(page)).toHaveAttribute('data-ready')
+    await frames(page)
+    const runs = await page.evaluate(() => (window as unknown as { runs: string[] }).runs)
+    // Only the first stage, passed at the top of the page, turns to the accent colour.
+    expect(runs.filter((run) => !/^#top span border-\w+-color$/.test(run))).toEqual([])
+  })
+
+  for (const [width, height] of [
+    [390, 844],
+    [1440, 900],
+  ] as const) {
+    test(`every block below the fold waits to play at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height })
+      await page.goto('/')
+      await expect(page.locator('html')).toHaveAttribute('data-settled')
+      const below = await page
+        .locator('[data-reveal]')
+        .evaluateAll((blocks) =>
+          blocks.map((block) => block.getBoundingClientRect().top > innerHeight),
+        )
+      const pending = await page
+        .locator('[data-reveal]')
+        .evaluateAll((blocks) => blocks.map((block) => block.hasAttribute('data-pending')))
+      expect(below).toContain(true)
+      expect(pending).toEqual(below)
+    })
   }
 })
 

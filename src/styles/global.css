@@ -1,4 +1,5 @@
 @import 'tailwindcss' source('..');
+@plugin '../components/brand/sky-flow.ts';
 
 @theme {
   --color-*: initial;
@@ -20,13 +21,22 @@
   --spacing-fade: 16px;
   --spacing-sky-hero-compact: 120px;
   --spacing-sky-hero: clamp(200px, 10vw, 280px);
+  /* 660px: header, a three-line title block, half the hero line and the band (Hero.astro). */
+  --spacing-hero-top: clamp(32px, calc((100dvh - 660px) * 0.6), 96px);
+  --spacing-hero-sky: clamp(24px, calc((100dvh - 660px) * 0.4), 64px);
+  /* 610px: header, text, shortest line and footer of the desktop 404 (404.astro). */
+  --spacing-not-found-top: clamp(24px, calc((100dvh - 610px) * 0.6), 128px);
+  --spacing-not-found-sky: clamp(16px, calc((100dvh - 610px) * 0.4), 96px);
   --spacing-sky-contact-compact: 44px;
   --spacing-sky-contact: max(72px, 2.98vw);
   --spacing-sky-colophon-compact: 140px;
   --spacing-sky-colophon: 260px;
   --spacing-reading: max(34px, calc(2.42vw + 10px));
   --spacing-safe-bottom: env(safe-area-inset-bottom, 0px);
-  --spacing-reading-clearance: calc(var(--spacing-reading) + var(--spacing-safe-bottom));
+  --spacing-reading-feather: 24px;
+  --spacing-reading-clearance: calc(
+    var(--spacing-reading) + var(--spacing-reading-feather) + var(--spacing-safe-bottom)
+  );
 
   --text-*: initial;
   --text-display: 64px;
@@ -136,6 +146,7 @@
   --breakpoint-*: initial;
   --breakpoint-md: 768px;
   --breakpoint-lg: 1024px;
+  --breakpoint-xl: 1280px;
 
   --container-*: initial;
   --container-page: 1440px;
@@ -152,8 +163,10 @@
   --animate-draw-compact: draw 980ms var(--ease-draw) 150ms backwards;
   --animate-rise: rise 420ms var(--ease-flow) 850ms backwards;
   --animate-rise-compact: rise 420ms var(--ease-flow) 640ms backwards;
-  --animate-flow: flow 1000ms var(--ease-flow) 1480ms backwards;
-  --animate-flow-compact: flow 1000ms var(--ease-flow) 1081ms backwards;
+  --animate-flow: flow 1100ms linear 1550ms backwards;
+  --animate-flow-compact: flow 1100ms linear 1130ms backwards;
+  --animate-steady: steady 1100ms linear 1550ms backwards;
+  --animate-steady-compact: steady 1100ms linear 1130ms backwards;
   --animate-note: fade 520ms var(--ease-out) 1270ms backwards;
   --animate-note-compact: fade 520ms var(--ease-out) 1060ms backwards;
   --animate-arrive-menu: enter-down 600ms var(--ease-out) backwards;
@@ -227,15 +240,6 @@
     }
   }
 
-  @keyframes flow {
-    from {
-      transform: translateY(0);
-    }
-    to {
-      transform: translateY(520px);
-    }
-  }
-
   @keyframes beacon {
     from {
       outline-offset: -2px;
@@ -274,8 +278,20 @@
   --font-sans: var(--font-manrope);
 }
 
+@utility px-page {
+  @apply px-6 lg:px-24;
+}
+
+@utility mx-page {
+  @apply mx-6 lg:mx-24;
+}
+
 @utility grid-cols-hero {
   grid-template-columns: minmax(0, 1fr) --spacing(104);
+}
+
+@utility grid-cols-lead-rest {
+  grid-template-columns: auto minmax(0, 1fr);
 }
 
 @utility grid-cols-narrow-wide {
@@ -302,6 +318,40 @@
 
 @utility link-underline {
   @apply underline decoration-transparent decoration-2 underline-offset-6 hover:decoration-accent motion-safe:transition-colors;
+}
+
+@utility reading-feather {
+  mask-image: linear-gradient(
+    to top,
+    black calc(100% - var(--spacing-reading-feather)),
+    transparent
+  );
+}
+
+/* The reading band sits outside the page's sections: they share a timeline through the body. */
+@utility reading-scope {
+  timeline-scope: --reading-dark;
+}
+
+/* An auto inset would measure from the scroll padding, which already clears the band. */
+@utility reading-dark {
+  view-timeline: --reading-dark;
+  view-timeline-inset: 0;
+}
+
+/* An animated color-scheme only reaches the children in Chromium and WebKit: no colour on the band root. */
+/* Longhands only: lightningcss merges animation and animation-timeline into an invalid shorthand. */
+@utility reading-scheme {
+  animation-name: reading-dark;
+  animation-timeline: --reading-dark;
+  animation-range: entry calc(var(--spacing-reading) / 2 + var(--spacing-safe-bottom)) exit 100%;
+}
+
+@keyframes reading-dark {
+  from,
+  to {
+    color-scheme: dark;
+  }
 }
 
 @utility reading-tail {

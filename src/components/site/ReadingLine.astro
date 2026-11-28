@@ -14,9 +14,10 @@ const layers = [
 <div
   data-reading
   aria-hidden="true"
-  class="group/reading pointer-events-none fixed inset-x-0 bottom-0 z-10 hidden supports-animation-timeline:motion-safe:block"
+  class="group/reading pointer-events-none fixed inset-x-0 bottom-0 z-10 hidden reading-scheme supports-animation-timeline:motion-safe:block"
 >
-  <div class="relative h-reading bg-surface/70 backdrop-blur-band">
+  <div class="absolute inset-x-0 -top-reading-feather bottom-0 bg-surface/70 reading-feather backdrop-blur-band"></div>
+  <div class="relative h-reading">
     <div data-marks class="absolute inset-x-0 top-0 bottom-1.5">
       {layers.map((layer) => (
         <svg
@@ -49,13 +50,16 @@ const layers = [
       </div>
     </div>
   </div>
-  <div class="h-safe-bottom bg-surface"></div>
+  <div class="h-safe-bottom"></div>
   <Container>
     <div data-gutter></div>
   </Container>
 </div>
 
 <script>
+  import { anchors } from '@/components/brand/anchors'
+  import { afterScroll } from '@/scripts/scroll'
+
   const root = document.documentElement
   const reading = document.querySelector<HTMLElement>('[data-reading]')!
   const box = reading.querySelector<HTMLElement>('[data-marks]')!
@@ -65,20 +69,14 @@ const layers = [
   const clamp = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value))
 
   const { width: viewWidth, height: viewHeight } = ridge.viewBox.baseVal
-  const numbers = ridge
-    .querySelector('path')!
-    .getAttribute('d')!
-    .match(/-?[\d.]+/g)!
-    .map(Number)
-  const points = [numbers.slice(0, 2)]
-  for (let i = 2; i + 5 < numbers.length; i += 6) points.push(numbers.slice(i + 4, i + 6))
+  const points = anchors(ridge.querySelector('path')!.getAttribute('d')!)
   const lineY = (x: number) => {
     const i = Math.max(
       1,
-      points.findIndex(([px]) => px! >= clamp(x, 0, viewWidth)),
+      points.findIndex(([px]) => px >= clamp(x, 0, viewWidth)),
     )
-    const [ax, ay] = points[i - 1] as [number, number]
-    const [bx, by] = points[i] as [number, number]
+    const [ax, ay] = points[i - 1]!
+    const [bx, by] = points[i]!
     return ay + ((by - ay) * (x - ax)) / (bx - ax)
   }
   const stages = [...reading.querySelectorAll('a')].map((mark) => ({
@@ -100,7 +98,6 @@ const layers = [
   let shown: Stage | undefined
   let next: Stage | undefined
   let sayTimer: ReturnType<typeof setTimeout> | undefined
-  let settleTimer: ReturnType<typeof setTimeout> | undefined
   let walker: Animation | undefined
 
   const progress = () => {
@@ -138,7 +135,6 @@ const layers = [
   }
   // A smooth jump crosses stages frame after frame: only the furthest one reached when the scroll settles speaks.
   const commit = () => {
-    clearTimeout(settleTimer)
     if (next?.passed) reach(next)
     next = undefined
   }
@@ -155,10 +151,6 @@ const layers = [
     }
     reading.toggleAttribute('data-done', p >= 0.999)
     ready = true
-    if (next) {
-      clearTimeout(settleTimer)
-      settleTimer = setTimeout(commit, 150)
-    }
   }
   const place = () => {
     const width = box.clientWidth
@@ -193,7 +185,7 @@ const layers = [
     }
     // Moved from scroll events, the walker would lag a frame and Firefox would warn of a scroll-linked effect.
     const bends = points
-      .map(([px]) => px! * scale + offset)
+      .map(([px]) => px * scale + offset)
       .filter((x) => x > inset && x < width - inset)
     walker?.cancel()
     walker = pen.animate(
@@ -212,7 +204,7 @@ const layers = [
     stage.mark.addEventListener('pointerleave', () => hide(stage))
   }
   addEventListener('scroll', update, { passive: true })
-  document.addEventListener('scrollend', commit)
+  afterScroll(commit)
   addEventListener('resize', place)
   // The band shows or hides with the motion preference; the body's height moves the sections.
   const resized = new ResizeObserver(place)

@@ -21,11 +21,11 @@ const projects = await Promise.all(
       formation puis de mes débuts en freelance.
     </p>
   </div>
-  <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+  <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
     {projects.map((project) => (
       <Card
         as="article"
-        class="group flex flex-col gap-3.5 hover:border-line-strong motion-safe:transition-colors md:max-lg:last:col-span-2"
+        class="group flex flex-col gap-3.5 hover:border-line-strong motion-safe:transition-colors md:max-xl:last:col-span-2"
       >
         <div class="flex items-baseline justify-between gap-3">
           <h4 class="text-h4-compact md:text-h4">{project.name}</h4>
