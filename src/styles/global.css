@@ -335,7 +335,8 @@
   view-timeline-inset: 0;
 }
 
-/* The band takes the dark scheme once the dark island covers it to its middle. */
+/* An animated color-scheme only reaches the children in Chromium and WebKit: no colour on the band root. */
+/* Longhands only: lightningcss merges animation and animation-timeline into an invalid shorthand. */
 @utility reading-scheme {
   animation-name: reading-dark;
   animation-timeline: --reading-dark;

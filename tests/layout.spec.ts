@@ -181,7 +181,7 @@ test.describe('with motion', () => {
 test('the hero card has the radius of the other cards', async ({ page }) => {
   await page.goto('/')
   const radius = await page
-    .locator('[data-reveal].rounded-md')
+    .locator('#competences li')
     .first()
     .evaluate((card) => getComputedStyle(card).borderRadius)
   await expect(page.getByRole('complementary', { name: 'En bref' })).toHaveCSS(
