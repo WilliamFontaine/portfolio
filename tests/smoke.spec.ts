@@ -10,6 +10,15 @@ test('home serves the French document with a CSP meta tag', async ({ page }) => 
   )
 })
 
+// Every mail already sent shows these images by their URL.
+for (const name of ['portrait', 'ligne-des-puys']) {
+  test(`the mail signature's ${name} image stays served`, async ({ request }) => {
+    const response = await request.get(`/signature/${name}.png`)
+    expect(response.status()).toBe(200)
+    expect(response.headers()['content-type']).toBe('image/png')
+  })
+}
+
 test.describe('unknown path', () => {
   test.use({ notFound: true })
 
