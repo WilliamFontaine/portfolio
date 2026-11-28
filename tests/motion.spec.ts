@@ -526,8 +526,9 @@ test.describe('with the arrival script on real frames', () => {
   // The script's first-frame pause needs real frames, which Playwright's fake clock turns into timers.
   test.use({ reducedMotion: 'no-preference', viewport: { width: 390, height: 480 } })
 
-  // Mobile Safari's visible viewport on common iPhones, a landscape tablet, then laptop windows.
+  // A small Android phone, Mobile Safari's visible viewport on common iPhones, a landscape tablet, then laptop windows.
   for (const [width, height] of [
+    [360, 640],
     [390, 664],
     [393, 659],
     [430, 739],
@@ -592,15 +593,17 @@ test.describe('with the arrival script on real frames', () => {
     await expect.poll(() => running(page)).toBe(0)
   })
 
-  test('the arrival waits until half the line shows above the reading line', async ({ page }) => {
+  test('the arrival waits until 40 % of the line shows above the reading line', async ({
+    page,
+  }) => {
     await page.goto('/')
     await expect.poll(() => states(page)).toEqual(['paused', 'paused', 'paused', 'paused'])
     const { height } = await box(sky(page))
-    expect(await showSkyAbove(page, 0.3)).toBeLessThan(0.5)
+    expect(await showSkyAbove(page, 0.3)).toBeLessThan(0.4)
     expect(480 - (await box(sky(page))).y).toBeGreaterThan(height / 2)
     await frames(page)
     expect(await states(page)).toEqual(['paused', 'paused', 'paused', 'paused'])
-    expect(await showSkyAbove(page, 0.7)).toBeGreaterThanOrEqual(0.5)
+    expect(await showSkyAbove(page, 0.7)).toBeGreaterThanOrEqual(0.4)
     await expect.poll(() => running(page)).toBe(0)
   })
 
