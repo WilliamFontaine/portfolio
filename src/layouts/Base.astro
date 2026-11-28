@@ -45,15 +45,14 @@ const shareImage = new URL('/og.png', Astro.site)
   </head>
   <body class="flex min-h-dvh flex-col bg-surface text-body-compact text-text md:text-body">
     <slot />
+    <script>
+      import { observeReveals } from '@/scripts/reveal'
+
+      // A link to a section lands on it: smooth scrolling only starts once the page has loaded.
+      addEventListener('load', () =>
+        requestAnimationFrame(() => document.documentElement.toggleAttribute('data-settled', true)),
+      )
+      observeReveals()
+    </script>
   </body>
 </html>
-
-<script>
-  import { observeReveals } from '@/scripts/reveal'
-
-  // A link to a section lands on it: smooth scrolling only starts once the page has loaded.
-  addEventListener('load', () =>
-    requestAnimationFrame(() => document.documentElement.toggleAttribute('data-settled', true)),
-  )
-  observeReveals()
-</script>

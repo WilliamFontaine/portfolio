@@ -1,5 +1,5 @@
 export const reveal =
-  'motion-safe:data-pending:not-data-in:translate-y-fade motion-safe:data-pending:not-data-in:opacity-0 motion-safe:data-in:transition motion-safe:data-in:duration-640'
+  'motion-safe:not-print:data-pending:not-data-in:translate-y-fade motion-safe:not-print:data-pending:not-data-in:opacity-0 motion-safe:data-in:transition motion-safe:data-in:duration-640'
 
 export const stagger = 'motion-safe:data-in:nth-2:delay-90 motion-safe:data-in:nth-3:delay-180'
 

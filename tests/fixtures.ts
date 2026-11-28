@@ -1,7 +1,28 @@
 import AxeBuilder from '@axe-core/playwright'
-import { expect, test as base, type ConsoleMessage, type Page } from '@playwright/test'
+import {
+  expect,
+  test as base,
+  type ConsoleMessage,
+  type Locator,
+  type Page,
+} from '@playwright/test'
 
 export { expect }
+
+export const widths = [360, 390, 768, 1280, 1440, 1920, 2560, 3440]
+export const nbsp = '\u00a0'
+export const box = async (locator: Locator) => (await locator.boundingBox())!
+
+export const footer = `
+  - contentinfo:
+    - list:
+      - listitem:
+        - link "Comment ce site est fait":
+          - /url: /colophon/
+      - listitem:
+        - link "Mentions légales":
+          - /url: /mentions-legales/
+`
 
 // The hero's parts move and fade in as the page opens: a measure taken then reads a passing frame.
 export async function arrived(page: Page) {
@@ -13,6 +34,27 @@ export async function arrived(page: Page) {
           !['enter', 'enter-down', 'lift'].includes((animation as CSSAnimation).animationName),
       ),
   )
+}
+
+export async function loadImages(page: Page) {
+  for (const image of await page.locator('img').all()) {
+    await image.scrollIntoViewIfNeeded()
+    await expect.poll(() => image.evaluate((img: HTMLImageElement) => img.complete)).toBe(true)
+  }
+  await page.evaluate(() => window.scrollTo(0, 0))
+}
+
+// CI uploads no screenshots/: the captures only serve a look on this machine.
+const capturing = !process.env['CI']
+
+export async function capture(target: Page | Locator, name: string) {
+  if (capturing) await target.screenshot({ path: `screenshots/${name}.png` })
+}
+
+export async function captureFullPage(page: Page, name: string) {
+  if (!capturing) return
+  await loadImages(page)
+  await page.screenshot({ path: `screenshots/${name}.png`, fullPage: true })
 }
 
 // By wheel steps, not one jump, so that every block on the way reveals.

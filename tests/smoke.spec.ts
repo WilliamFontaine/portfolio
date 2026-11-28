@@ -10,6 +10,16 @@ test('home serves the French document with a CSP meta tag', async ({ page }) => 
   )
 })
 
+// Astro renders a <script> where it is declared, and its compiler lets one through after </html>.
+for (const path of ['/', '/colophon/']) {
+  test(`${path} ends with </html>`, async ({ request }) => {
+    const response = await request.get(path)
+    expect(response.status()).toBe(200)
+    const html = (await response.text()).trimEnd()
+    expect(html.slice(html.lastIndexOf('</body>'))).toBe('</body></html>')
+  })
+}
+
 // Every mail already sent shows these images by their URL.
 for (const name of ['portrait', 'ligne-des-puys']) {
   test(`the mail signature's ${name} image stays served`, async ({ request }) => {

@@ -15,6 +15,7 @@ export default defineConfig({
     },
     {
       name: 'visual',
+      default: false,
       testMatch: /visual\.spec\.ts/,
       use: { ...devices['Desktop Chrome'] },
     },

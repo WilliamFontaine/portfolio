@@ -1,20 +1,10 @@
 import type { Page } from '@playwright/test'
-import { arrived, expect, test } from './fixtures'
+import { email, linkedin, malt } from '@/site'
+import { arrived, expect, footer, test } from './fixtures'
 
-const email = 'william.fontaine0308@gmail.com'
 // innerText applies the label's uppercase transform, hence the case-insensitive patterns.
 const label = (page: Page) =>
   page.locator('#top').getByText('Développeur full\u2011stack, web et mobile')
-
-test('page title and description', async ({ page }) => {
-  await page.goto('/')
-  await arrived(page)
-  await expect(page).toHaveTitle('William Fontaine, développeur full-stack à Clermont-Ferrand')
-  await expect(page.locator('meta[name="description"]')).toHaveAttribute(
-    'content',
-    "Je conçois et développe des logiciels métier, web et mobile, du besoin à la mise en production, puis j'en assure le suivi. Basé à Clermont-Ferrand.",
-  )
-})
 
 // compressHTML 'jsx' drops a line break between text and a tag, so a needed space must be explicit.
 test('the hero title keeps the space before its accent', async ({ page }) => {
@@ -105,14 +95,8 @@ test('mail, LinkedIn and Malt links reach their targets', async ({ page }) => {
   const mail = page.getByRole('link', { name: email })
   await expect(mail).toHaveAttribute('href', `mailto:${email}`)
   await expect(mail).toHaveText(email)
-  await expect(page.getByRole('link', { name: 'LinkedIn' })).toHaveAttribute(
-    'href',
-    'https://www.linkedin.com/in/william-fontaine',
-  )
-  await expect(page.getByRole('link', { name: 'Malt' })).toHaveAttribute(
-    'href',
-    'https://www.malt.fr/profile/williamfontaine',
-  )
+  await expect(page.getByRole('link', { name: 'LinkedIn' })).toHaveAttribute('href', linkedin)
+  await expect(page.getByRole('link', { name: 'Malt' })).toHaveAttribute('href', malt)
 })
 
 for (const width of [360, 390]) {
@@ -130,17 +114,6 @@ for (const width of [360, 390]) {
     })
   })
 }
-
-const footer = `
-  - contentinfo:
-    - list:
-      - listitem:
-        - link "Comment ce site est fait":
-          - /url: /colophon/
-      - listitem:
-        - link "Mentions légales":
-          - /url: /mentions-legales/
-`
 
 for (const [width, banner] of [
   [

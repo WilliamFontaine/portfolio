@@ -1,6 +1,4 @@
-import { expect, test } from './fixtures'
-
-const widths = [360, 390, 768, 1280, 1440, 1920, 2560, 3440]
+import { expect, test, widths } from './fixtures'
 
 test.use({ reducedMotion: 'reduce' })
 

@@ -10,13 +10,13 @@ La conception (identité, textes, maquette) vit dans le dépôt privé `freelanc
 
 La pile est récente : ses versions diffèrent de ce que la mémoire ou les anciennes docs suggèrent.
 
-| Version               | Ce qui change                                                                                                          |
-| --------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| Astro 7               | Compilateur Rust strict (un HTML invalide échoue au build) ; `compressHTML: 'jsx'` par défaut                          |
-| Tailwind 4            | Config en CSS, pas de `tailwind.config` ; `source("..")` est relatif au fichier CSS ; `@theme` jamais dans un `@media` |
-| Node 26 / pnpm 12     | `.nvmrc` fait foi (local et CI) ; pas de Corepack ; `packageManager` épingle pnpm                                      |
-| TypeScript 6          | Imposé par `@astrojs/check` et `typescript-eslint`, qui refusent TypeScript 7                                          |
-| Cloudflare `_headers` | Un seul bloc par chemin : deux blocs sur le même chemin ne fusionnent pas                                              |
+| Version               | Ce qui change                                                                                                                                              |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Astro 7               | Compilateur Rust strict : une balise non fermée explicitement échoue au build, mais un `<script>` après `</html>` passe ; `compressHTML: 'jsx'` par défaut |
+| Tailwind 4            | Config en CSS, pas de `tailwind.config` ; `source("..")` est relatif au fichier CSS ; `@theme` jamais dans un `@media`                                     |
+| Node 26 / pnpm 12     | `.nvmrc` fait foi (local et CI) ; pas de Corepack ; `packageManager` épingle pnpm                                                                          |
+| TypeScript 6          | Imposé par `@astrojs/check` et `typescript-eslint`, qui refusent TypeScript 7                                                                              |
+| Cloudflare `_headers` | Un seul bloc par chemin : deux blocs sur le même chemin ne fusionnent pas                                                                                  |
 
 Pour toute question Astro, interroger le serveur MCP de la doc (`.mcp.json`, `astro-docs`) plutôt que la mémoire ; Claude Code demande l'approbation au premier usage.
 
@@ -34,12 +34,12 @@ Astro ne réserve que `src/pages/` ; le reste est rangé par rôle, importé par
 
 ## Tests visuels
 
-`tests/visual.spec.ts` (projet `visual`, hors `pnpm verify`) compare 10 captures du site construit aux images de `tests/visual.spec.ts-snapshots/` : accueil à 390 et 1440 px dans les deux thèmes, colophon, mentions légales, 404 et boîte de partage de la bannière. Elles ne se rendent à l'identique que dans l'image `mcr.microsoft.com/playwright:v1.65.1-noble` (la CI y tourne) : en local, passer par Docker (colima), le dépôt sous `$HOME`, `node_modules` Linux dans un volume nommé.
+`tests/visual.spec.ts` (projet `visual`, hors `pnpm verify`) compare 10 captures du site construit aux images de `tests/visual.spec.ts-snapshots/` : accueil à 390 et 1440 px dans les deux thèmes, colophon, mentions légales, 404 et boîte de partage de la bannière. Elles ne se rendent à l'identique que dans l'image `mcr.microsoft.com/playwright` à la version de `@playwright/test` (la CI y tourne, `ci.yml`) : en local, passer par Docker (colima), le dépôt sous `$HOME`, `node_modules` Linux dans un volume nommé.
 
-Les références se régénèrent à un changement de design voulu et à chaque montée de Playwright (l'étiquette de l'image, dans `ci.yml`, suit la version du paquet). Une seule commande, avec `--update-snapshots` pour régénérer et sans pour comparer :
+Les références se régénèrent à un changement de design voulu et à chaque montée de Playwright (Renovate monte ensemble le paquet et l'étiquette de l'image). Une seule commande, qui lit l'image et pnpm dans `package.json`, avec `--update-snapshots` pour régénérer et sans pour comparer :
 
 ```sh
-docker run --rm --ipc=host --init -v "$PWD":/work -v portfolio-visual-nm:/work/node_modules -w /work mcr.microsoft.com/playwright:v1.65.1-noble sh -c 'npm i -g pnpm@12.23.0 && pnpm install --frozen-lockfile && CI=1 pnpm exec playwright test --project=visual --update-snapshots'
+docker run --rm --ipc=host --init -v "$PWD":/work -v portfolio-visual-nm:/work/node_modules -w /work -e PNPM="$(node -p "require('./package.json').packageManager")" "mcr.microsoft.com/playwright:v$(node -p "require('./package.json').devDependencies['@playwright/test']")-noble" sh -c 'npm i -g "$PNPM" && pnpm install --frozen-lockfile && CI=1 pnpm exec playwright test --project=visual --update-snapshots'
 ```
 
 Le diff des PNG se relit dans la PR avant de fusionner.
@@ -82,3 +82,4 @@ La fixture automatique de Playwright relève toute requête `/cdn-cgi/`, tout co
 - `public/_headers` : un seul bloc par motif (cloudflare/workers-sdk#17139), `_astro/*` en cache d'un an y compris sa 404 (un fichier disparu pendant la propagation d'un déploiement), accepté.
 - `public/signature/` : les images de la signature mail de William, appelées par leur URL depuis chaque mail envoyé. Ni renommer ni déplacer.
 - Sous un agent, `astro dev` d'Astro 7 se détache (`ASTRO_DEV_BACKGROUND`) et s'arrête par `pnpm exec astro dev stop`.
+- `prefers-reduced-motion` vaut aussi à l'impression, où rien ne défile : un état caché en attente (`data-pending`) ou une arrivée en pause se garde par `not-print:`, sinon il s'imprime vide (`motion.spec.ts`).

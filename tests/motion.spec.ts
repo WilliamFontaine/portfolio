@@ -1,9 +1,8 @@
 import type { Locator, Page } from '@playwright/test'
-import { expect, test } from './fixtures'
+import { box, capture, expect, test } from './fixtures'
 
 const sky = (page: Page) => page.locator('#top [data-arrival]')
 const reading = (page: Page) => page.locator('[data-reading]')
-const box = async (locator: Locator) => (await locator.boundingBox())!
 
 // Read from the computed style, so the values hold before, during and after the arrival.
 const timing = (page: Page, name: string, arrival = sky(page)) =>
@@ -42,6 +41,28 @@ async function scrollSettled(page: Page) {
 async function settleArrival(page: Page) {
   await sky(page).scrollIntoViewIfNeeded()
   await expect.poll(() => running(page)).toBe(0)
+}
+
+const arrivalStates = (page: Page) =>
+  page
+    .locator('[data-arrival]')
+    .evaluateAll((elements) =>
+      elements.flatMap((element) =>
+        element.getAnimations({ subtree: true }).map((animation) => animation.playState),
+      ),
+    )
+
+// prefers-reduced-motion also holds in print, where nothing scrolls a block or a line into view.
+async function expectPrintedWhole(page: Page) {
+  await page.emulateMedia({ media: 'print' })
+  await expect.poll(() => arrivalStates(page)).toEqual([])
+  for (const block of await page.locator('[data-reveal]').all()) {
+    await expect(block).toHaveCSS('opacity', '1')
+    await expect(block).toHaveCSS('translate', 'none')
+  }
+  for (const svg of await page.locator('svg[data-sky]').all()) {
+    await expect(svg).toHaveCSS('clip-path', 'none')
+  }
 }
 
 // Scrolls until the given share of the hero line shows above the reading line, and returns that share.
@@ -379,7 +400,7 @@ test.describe('with motion', () => {
         await page.goto('/')
         await settleArrival(page)
         expect((await makeAxeBuilder().analyze()).violations).toEqual([])
-        await page.screenshot({ path: `screenshots/motion-final-${scheme}-${browserName}.png` })
+        await capture(page, `motion-final-${scheme}-${browserName}`)
       })
     }
 
@@ -404,7 +425,7 @@ test.describe('with motion', () => {
       for (const other of await line.locator('a:not([data-say]) > span:last-child').all()) {
         await expect(other).toHaveCSS('opacity', '0')
       }
-      await page.screenshot({ path: `screenshots/motion-stage-${browserName}.png` })
+      await capture(page, `motion-stage-${browserName}`)
       await page.clock.runFor(1600)
       await expect(mark).not.toHaveAttribute('data-say')
       await expect(name).toHaveCSS('opacity', '0')
@@ -464,6 +485,22 @@ test.describe('on a phone', () => {
     await expect(page.locator('#top svg[data-sky]').first()).toHaveCSS('clip-path', 'none')
   })
 
+  test('printing the home shows the blocks and the line still waiting to arrive', async ({
+    page,
+  }) => {
+    await page.goto('/')
+    await expect.poll(() => states(page)).toEqual(['paused', 'paused', 'paused', 'paused'])
+    await expect(page.locator('[data-pending]')).not.toHaveCount(0)
+    await expectPrintedWhole(page)
+  })
+
+  test('printing the colophon shows its waiting line and tower note', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 400 })
+    await page.goto('/colophon/')
+    await expect.poll(() => arrivalStates(page)).toContain('paused')
+    await expectPrintedWhole(page)
+  })
+
   test('turning motion off and on while the arrival waits never replays the old one', async ({
     page,
   }) => {
@@ -513,9 +550,7 @@ test.describe('flow mask', () => {
           return animations.map((animation) => animation.currentTime)
         }, time)
         expect(times).toEqual([time, time, time, time])
-        await sky(page).screenshot({
-          path: `screenshots/motion-flow-${width}-${share * 100}-${browserName}.png`,
-        })
+        await capture(sky(page), `motion-flow-${width}-${share * 100}-${browserName}`)
       })
     }
   }
