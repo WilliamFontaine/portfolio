@@ -57,6 +57,8 @@ const layers = [
 </div>
 
 <script>
+  import { anchors } from '@/components/brand/anchors'
+
   const root = document.documentElement
   const reading = document.querySelector<HTMLElement>('[data-reading]')!
   const box = reading.querySelector<HTMLElement>('[data-marks]')!
@@ -66,20 +68,14 @@ const layers = [
   const clamp = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value))
 
   const { width: viewWidth, height: viewHeight } = ridge.viewBox.baseVal
-  const numbers = ridge
-    .querySelector('path')!
-    .getAttribute('d')!
-    .match(/-?[\d.]+/g)!
-    .map(Number)
-  const points = [numbers.slice(0, 2)]
-  for (let i = 2; i + 5 < numbers.length; i += 6) points.push(numbers.slice(i + 4, i + 6))
+  const points = anchors(ridge.querySelector('path')!.getAttribute('d')!)
   const lineY = (x: number) => {
     const i = Math.max(
       1,
-      points.findIndex(([px]) => px! >= clamp(x, 0, viewWidth)),
+      points.findIndex(([px]) => px >= clamp(x, 0, viewWidth)),
     )
-    const [ax, ay] = points[i - 1] as [number, number]
-    const [bx, by] = points[i] as [number, number]
+    const [ax, ay] = points[i - 1]!
+    const [bx, by] = points[i]!
     return ay + ((by - ay) * (x - ax)) / (bx - ax)
   }
   const stages = [...reading.querySelectorAll('a')].map((mark) => ({
@@ -194,7 +190,7 @@ const layers = [
     }
     // Moved from scroll events, the walker would lag a frame and Firefox would warn of a scroll-linked effect.
     const bends = points
-      .map(([px]) => px! * scale + offset)
+      .map(([px]) => px * scale + offset)
       .filter((x) => x > inset && x < width - inset)
     walker?.cancel()
     walker = pen.animate(
