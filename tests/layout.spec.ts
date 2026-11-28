@@ -1,5 +1,5 @@
 import type { Locator, Page } from '@playwright/test'
-import { expect, scrollToEnd, test } from './fixtures'
+import { arrived, expect, scrollToEnd, test } from './fixtures'
 
 const widths = [360, 390, 768, 1280, 1440, 1920, 2560, 3440]
 const content = 1248
@@ -23,6 +23,7 @@ for (const scheme of ['light', 'dark'] as const) {
       await page.emulateMedia({ colorScheme: scheme })
       await page.setViewportSize({ width, height: 900 })
       await page.goto('/')
+      await arrived(page)
 
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
 
@@ -63,6 +64,7 @@ test('text sizes stop growing at 1440px', async ({ page }) => {
   const samples = page.locator('h1, h2, h3, h4, p, li, a, figcaption')
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto('/')
+  await arrived(page)
   const reference = await samples.evaluateAll((elements) =>
     elements.map((element) => getComputedStyle(element).fontSize),
   )
@@ -77,6 +79,7 @@ test('text sizes stop growing at 1440px', async ({ page }) => {
 test('hero keeps its height on a tall screen', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto('/')
+  await arrived(page)
   const hero = page.locator('#top')
   const { height } = await box(hero)
   await page.setViewportSize({ width: 1440, height: 2560 })
@@ -86,6 +89,7 @@ test('hero keeps its height on a tall screen', async ({ page }) => {
 test('headline fits on three lines at 390px', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 900 })
   await page.goto('/')
+  await arrived(page)
   const headline = page.getByRole('heading', { level: 1 })
   const lineHeight = parseFloat(await headline.evaluate((h) => getComputedStyle(h).lineHeight))
   expect((await box(headline)).height).toBeLessThanOrEqual(3 * lineHeight)
@@ -94,6 +98,7 @@ test('headline fits on three lines at 390px', async ({ page }) => {
 test('NEOGO photo sits right of its text at 1440px', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto('/')
+  await arrived(page)
   const neogo = page.locator('#neogo')
   expect((await box(neogo.locator('figure'))).x).toBeGreaterThan(
     (await box(neogo.getByRole('heading', { level: 3 }))).x,
@@ -104,6 +109,7 @@ for (const width of [360, 390]) {
   test(`photos come first at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 })
     await page.goto('/')
+    await arrived(page)
     for (const id of ['#terragree', '#neogo']) {
       const article = page.locator(id)
       expect((await box(article.locator('figure'))).y).toBeLessThan(
@@ -123,6 +129,7 @@ for (const deviceScaleFactor of [2, 3]) {
       }) => {
         await page.setViewportSize({ width, height: 900 })
         await page.goto('/')
+        await arrived(page)
         await loadImages(page)
         const images = page.locator('picture img')
         await expect(images).toHaveCount(3)
@@ -170,6 +177,7 @@ test.describe('with motion', () => {
         }).observe({ type: 'layout-shift', buffered: true })
       })
       await page.goto('/')
+      await arrived(page)
       await scrollToEnd(page)
       expect(await page.evaluate(() => (window as unknown as { shift: number }).shift)).toBe(0)
     })

@@ -258,8 +258,91 @@ test.describe('with motion', () => {
     }
   })
 
+  test('the hero arrives in order, its title moving without fading', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.goto('/')
+    const hero = page.locator('#top')
+    const title = hero.getByRole('heading', { level: 1 })
+    const arrival = (locator: Locator) =>
+      locator.evaluate((element) => {
+        const { animationName, animationDelay } = getComputedStyle(element)
+        return { name: animationName, delay: Math.round(parseFloat(animationDelay) * 1000) }
+      })
+    expect(await arrival(page.getByRole('banner'))).toEqual({ name: 'enter-down', delay: 0 })
+    expect(await arrival(title)).toEqual({ name: 'lift', delay: 0 })
+    const delays: number[] = []
+    for (const part of [
+      hero.locator('p').first(),
+      hero.locator('h1 + p'),
+      hero.getByRole('complementary', { name: 'En bref' }),
+      hero.locator('div:has(> a[href="#contact"])'),
+    ]) {
+      const { name, delay } = await arrival(part)
+      expect(name).toBe('enter')
+      delays.push(delay)
+    }
+    expect(delays).toEqual(delays.toSorted((a, b) => a - b))
+    const accent = await arrival(title.locator('span'))
+    expect(accent.name).toBe('enter')
+    expect(accent.delay).toBeGreaterThan(Math.max(...delays))
+    // The title is the page's largest paint: hiding it at first would delay it.
+    const lift = await page.evaluate(() => {
+      const find = (rules: CSSRuleList): string | undefined => {
+        for (const rule of rules) {
+          if (rule instanceof CSSKeyframesRule && rule.name === 'lift') return rule.cssText
+          const nested = 'cssRules' in rule ? find(rule.cssRules as CSSRuleList) : undefined
+          if (nested) return nested
+        }
+        return undefined
+      }
+      return [...document.styleSheets].map((sheet) => find(sheet.cssRules)).find(Boolean)
+    })
+    expect(lift).toContain('translate')
+    expect(lift).not.toContain('opacity')
+  })
+
+  test('a block plays once it rises into the upper three quarters of the screen', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 1200 })
+    await page.goto('/')
+    const block = page.locator('#competences [data-reveal]').first()
+    await expect(block).toHaveAttribute('data-pending')
+    const top = await block.evaluate((element) => element.getBoundingClientRect().top + scrollY)
+    const scrollTo = (y: number) =>
+      page.evaluate((y) => window.scrollTo({ top: y, behavior: 'instant' }), y)
+    await scrollTo(top - 1200 * 0.85)
+    await frames(page)
+    await frames(page)
+    await expect(block).not.toHaveAttribute('data-in')
+    await expect(block).toHaveAttribute('data-pending')
+    await scrollTo(top - 1200 * 0.6)
+    await expect(block).not.toHaveAttribute('data-pending')
+  })
+
+  test('jumping to the end of the page plays every block left', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 1290 })
+    await page.goto('/')
+    await expect(page.locator('[data-pending]')).not.toHaveCount(0)
+    await page.evaluate(() =>
+      window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }),
+    )
+    await expect(page.locator('[data-pending]')).toHaveCount(0)
+  })
+
+  test('the reading band is frosted glass over the page', async ({ page }) => {
+    await page.goto('/')
+    const band = reading(page).locator('> div').first()
+    await expect(band).toHaveCSS('backdrop-filter', 'blur(12px)')
+    expect(await band.evaluate((element) => getComputedStyle(element).backgroundColor)).toMatch(
+      /[,/] 0\.7\)$/,
+    )
+  })
+
   test('the last footer link ends above the reading line', async ({ page }) => {
     await page.goto('/')
+    // WebKit drops a wheel over the header while it arrives.
+    await page.mouse.move(400, 400)
     await page.mouse.wheel(0, 20000)
     const link = page.getByRole('contentinfo').getByRole('link').last()
     await expect(reading(page)).toHaveAttribute('data-done')

@@ -1,13 +1,25 @@
 ---
 import Container from '@/components/ui/Container.astro'
 
+interface Props {
+  reading?: boolean
+}
+
+const { reading } = Astro.props
+// Room for the fixed reading band, kept dark so the page ends on the footer under the glass.
+const clearance = reading && 'supports-animation-timeline:motion-safe:pb-reading-clearance'
 const links = [
   ['/colophon/', 'Comment ce site est fait'],
   ['/mentions-legales/', 'Mentions légales'],
 ] as const
 ---
 
-<footer class="mt-auto border-t border-line bg-surface-raised text-note text-text-muted scheme-dark">
+<footer
+  class:list={[
+    'mt-auto border-t border-line bg-surface-raised text-note text-text-muted scheme-dark',
+    clearance,
+  ]}
+>
   <Container class="flex flex-wrap items-center justify-between gap-3 py-2 md:gap-7 md:py-3">
     <p>© 2026 William Fontaine</p>
     <ul class="flex flex-wrap gap-5">
