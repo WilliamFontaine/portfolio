@@ -32,26 +32,29 @@ const facts = [
 <section id="top" class="pt-12 md:pt-24">
   <Container class="grid items-center gap-8 md:gap-12 lg:grid-cols-hero lg:gap-18">
     <div class="flex flex-col gap-4.5 md:gap-6">
-      <Label>
+      <Label class="motion-safe:animate-arrive-label">
         Développeur full&#x2011;stack, web et mobile
         <span class="max-md:hidden"> · Clermont-Ferrand</span>
       </Label>
-      <h1 class="text-display-compact md:text-display">
-        Du besoin à&nbsp;la mise en production. <span class="text-accent">Et&nbsp;après.</span>
+      <h1 class="text-display-compact md:text-display motion-safe:animate-arrive-title">
+        Du besoin à&nbsp;la mise en production.{' '}
+        <span class="inline-block text-accent motion-safe:animate-arrive-accent">
+          Et&nbsp;après.
+        </span>
       </h1>
-      <p class="text-lead-compact md:text-lead">
+      <p class="text-lead-compact md:text-lead motion-safe:animate-arrive-lead">
         J'accompagne les entreprises qui ont un produit à&nbsp;construire et peu ou pas d'équipe
         tech pour le porter. Un seul interlocuteur, de la première discussion au suivi en
         production.
       </p>
-      <div class="mt-1 flex flex-wrap items-center gap-3 md:mt-2 md:gap-6">
+      <div class="mt-1 flex flex-wrap items-center gap-3 md:mt-2 md:gap-6 motion-safe:animate-arrive-actions">
         <ButtonLink href="#contact">M'écrire</ButtonLink>
         <ActionLink href="#realisations">Voir les réalisations</ActionLink>
       </div>
     </div>
     <aside
       aria-label="En bref"
-      class="flex flex-col gap-5 rounded-lg border border-line bg-surface-raised p-6 md:max-w-104 md:p-8"
+      class="flex flex-col gap-5 rounded-lg border border-line bg-surface-raised p-6 md:max-w-104 md:p-8 motion-safe:animate-arrive-card"
     >
       <div class="flex items-center gap-4">
         <Picture

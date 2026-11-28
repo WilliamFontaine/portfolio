@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises'
 import type { Locator, Page } from '@playwright/test'
-import { expect, test } from './fixtures'
+import { arrived, expect, test } from './fixtures'
 
 const widths = [360, 390, 768, 1280, 1440, 1920, 2560, 3440]
 const nbsp = '\u00a0'
@@ -263,6 +263,7 @@ test('robots.txt is served as committed and disallows nothing', async ({ request
 
 test('home carries absolute share metadata and a Person JSON-LD', async ({ page }) => {
   await page.goto('/')
+  await arrived(page)
   const meta = (key: string) => page.locator(`meta[property="${key}"], meta[name="${key}"]`)
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
     'href',

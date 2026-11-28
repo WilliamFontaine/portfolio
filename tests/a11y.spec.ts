@@ -1,4 +1,4 @@
-import { expect, test } from './fixtures'
+import { arrived, expect, test } from './fixtures'
 
 const accent = { light: 'rgb(163, 62, 37)', dark: 'rgb(233, 134, 103)' }
 
@@ -8,6 +8,7 @@ for (const scheme of ['light', 'dark'] as const) {
       await page.emulateMedia({ colorScheme: scheme })
       await page.setViewportSize({ width, height: 900 })
       await page.goto('/')
+      await arrived(page)
       expect((await makeAxeBuilder().analyze()).violations).toEqual([])
     })
 
@@ -17,6 +18,7 @@ for (const scheme of ['light', 'dark'] as const) {
       await page.emulateMedia({ colorScheme: scheme })
       await page.setViewportSize({ width, height: 900 })
       await page.goto('/')
+      await arrived(page)
       const links = await page.getByRole('link').all()
       const island = await page.locator('.scheme-dark').getByRole('link').count()
       expect(island).toBeGreaterThan(0)
@@ -37,6 +39,7 @@ for (const scheme of ['light', 'dark'] as const) {
 
 test('images carry their exact text alternatives, decorations are hidden', async ({ page }) => {
   await page.goto('/')
+  await arrived(page)
   for (const name of [
     'Portrait de William Fontaine',
     "Vue aérienne d'une forêt mêlant conifères et feuillus",
@@ -50,6 +53,7 @@ test('images carry their exact text alternatives, decorations are hidden', async
 
 test('each side project announces its stack on its logo group', async ({ page }) => {
   await page.goto('/')
+  await arrived(page)
   for (const [name, stack] of [
     ['Quoi Regarder', 'Spring Boot, Nuxt, PostgreSQL'],
     ['Egenr', 'Tauri, Nuxt, Spring Boot'],
@@ -62,6 +66,7 @@ test('each side project announces its stack on its logo group', async ({ page })
 
 test('header logo is named William Fontaine', async ({ page }) => {
   await page.goto('/')
+  await arrived(page)
   await expect(page.getByRole('banner').getByRole('link').first()).toHaveAccessibleName(
     'William Fontaine',
   )
@@ -71,6 +76,7 @@ for (const width of [360, 390]) {
   test(`every link is at least 44px tall at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 })
     await page.goto('/')
+    await arrived(page)
     for (const target of await page.locator('a, button').filter({ visible: true }).all()) {
       expect((await target.boundingBox())!.height).toBeGreaterThanOrEqual(44)
     }
