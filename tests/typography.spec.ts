@@ -1,7 +1,6 @@
 import type { Page } from '@playwright/test'
-import { expect, test } from './fixtures'
+import { expect, nbsp, test } from './fixtures'
 
-const nbsp = '\u00a0'
 const narrow = '\u202f'
 const month =
   '(?<!\\p{L})(?:janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre|déc\\.)'

@@ -1,4 +1,5 @@
 import type { SvgComponent } from 'astro/types'
+import PhArrowLeft from '@phosphor-icons/core/assets/regular/arrow-left.svg'
 import PhArrowRight from '@phosphor-icons/core/assets/regular/arrow-right.svg'
 import PhArrowUpRight from '@phosphor-icons/core/assets/regular/arrow-up-right.svg'
 import PhBriefcase from '@phosphor-icons/core/assets/regular/briefcase.svg'
@@ -32,6 +33,7 @@ import SiTypescript from 'simple-icons/icons/typescript.svg'
 import SiVuedotjs from 'simple-icons/icons/vuedotjs.svg'
 
 export const phosphor = {
+  'arrow-left': PhArrowLeft,
   'arrow-right': PhArrowRight,
   'arrow-up-right': PhArrowUpRight,
   briefcase: PhBriefcase,
