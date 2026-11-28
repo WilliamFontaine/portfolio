@@ -29,9 +29,10 @@ const facts = [
 ] as const
 ---
 
-<section id="top" class="pt-12 md:pt-24">
-  <Container class="grid items-center gap-8 md:gap-12 lg:grid-cols-hero lg:gap-18">
-    <div class="flex flex-col gap-4.5 md:gap-6">
+<section id="top" class="pt-8 max-md:flex max-md:flex-col md:pt-24">
+  {/* Below md the container gives way so the card can follow the line: its children repeat its px-6. */}
+  <Container class="grid items-center gap-8 max-md:contents md:gap-12 lg:grid-cols-hero lg:gap-18">
+    <div class="flex flex-col gap-4.5 max-md:mx-6 md:gap-6">
       <Label class="motion-safe:animate-arrive-label">
         Développeur full&#x2011;stack, web et mobile
         <span class="max-md:hidden"> · Clermont-Ferrand</span>
@@ -54,7 +55,7 @@ const facts = [
     </div>
     <aside
       aria-label="En bref"
-      class="flex flex-col gap-5 rounded-lg border border-line bg-surface-raised p-6 md:max-w-104 md:p-8 motion-safe:animate-arrive-card"
+      class="flex flex-col gap-5 rounded-lg border border-line bg-surface-raised p-6 max-md:order-last max-md:mx-6 max-md:mt-8 md:max-w-104 md:p-8 motion-safe:animate-arrive-card"
     >
       <div class="flex items-center gap-4">
         <Picture
@@ -85,6 +86,6 @@ const facts = [
       </ul>
     </aside>
   </Container>
-  <Skyline variant="fill" id="hero" class="mt-10 h-sky-hero-compact md:mt-16 lg:h-sky-hero" />
+  <Skyline variant="fill" id="hero" class="mt-8 h-sky-hero-compact md:mt-16 lg:h-sky-hero" />
 </section>
 <script type="application/ld+json" set:html={JSON.stringify(person)} />

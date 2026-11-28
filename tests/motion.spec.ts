@@ -524,14 +524,41 @@ test.describe('with motion', () => {
 
 test.describe('on a phone', () => {
   // The script's first-frame pause needs real frames, which Playwright's fake clock turns into timers.
-  test.use({ reducedMotion: 'no-preference', viewport: { width: 390, height: 900 } })
+  test.use({ reducedMotion: 'no-preference', viewport: { width: 390, height: 480 } })
+
+  // Mobile Safari's visible viewport on common iPhones, below its address bar.
+  for (const [width, height] of [
+    [390, 664],
+    [393, 659],
+    [430, 739],
+  ] as const) {
+    test(`the arrival plays on landing, the card after the line, at ${width}x${height}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height })
+      await page.goto('/')
+      await frames(page)
+      await frames(page)
+      expect(await states(page)).toEqual(['running', 'running', 'running', 'running'])
+      const card = page.getByRole('complementary', { name: 'En bref' })
+      const line = await box(sky(page))
+      expect((await box(card)).y).toBeGreaterThan(line.y + line.height)
+      expect(
+        await card.evaluate(
+          (aside) =>
+            aside.compareDocumentPosition(document.querySelector('#top h1')!) &
+            Node.DOCUMENT_POSITION_PRECEDING,
+        ),
+      ).toBeTruthy()
+    })
+  }
 
   test('the arrival waits until half the line shows above the reading line', async ({ page }) => {
     await page.goto('/')
     await expect.poll(() => states(page)).toEqual(['paused', 'paused', 'paused', 'paused'])
     const { height } = await box(sky(page))
     expect(await showSkyAbove(page, 0.3)).toBeLessThan(0.5)
-    expect(900 - (await box(sky(page))).y).toBeGreaterThan(height / 2)
+    expect(480 - (await box(sky(page))).y).toBeGreaterThan(height / 2)
     await frames(page)
     expect(await states(page)).toEqual(['paused', 'paused', 'paused', 'paused'])
     expect(await showSkyAbove(page, 0.7)).toBeGreaterThanOrEqual(0.5)
