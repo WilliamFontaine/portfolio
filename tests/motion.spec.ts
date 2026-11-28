@@ -168,6 +168,44 @@ test.describe('with motion', () => {
     }
   })
 
+  test('reaching a further stage leaves a single beacon', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.goto('/')
+    const line = reading(page)
+    await expect(line).toHaveAttribute('data-ready')
+    for (const id of ['realisations', 'a-propos']) {
+      await line.locator(`a[href="#${id}"]`).click()
+      await expect(page.locator(`#${id}`)).toBeInViewport()
+      await scrollSettled(page)
+      await page.clock.runFor(150)
+      await expect(line.locator(`a[href="#${id}"]`)).toHaveAttribute('data-ping')
+    }
+    await expect(line.locator('[data-ping]')).toHaveCount(1)
+  })
+
+  // A beacon that animates its box counts as a layout shift each time it plays.
+  test('a beacon animates no layout property', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.goto('/')
+    const line = reading(page)
+    await expect(line).toHaveAttribute('data-ready')
+    const mark = line.locator('a[href="#realisations"]')
+    await mark.click()
+    await scrollSettled(page)
+    await page.clock.runFor(150)
+    await expect(mark).toHaveAttribute('data-ping')
+    const animated = await mark.evaluate((element) =>
+      element
+        .getAnimations({ subtree: true })
+        .filter((animation) => (animation as CSSAnimation).animationName === 'beacon')
+        .flatMap((animation) => (animation.effect as KeyframeEffect).getKeyframes())
+        .flatMap((keyframe) => Object.keys(keyframe))
+        .filter((key) => !['offset', 'computedOffset', 'easing', 'composite'].includes(key)),
+    )
+    expect(animated.length).toBeGreaterThan(0)
+    expect(new Set(animated)).toEqual(new Set(['opacity', 'outlineOffset']))
+  })
+
   for (const width of [360, 390, 1440]) {
     test(`stages stay at least 20px apart at ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 })
