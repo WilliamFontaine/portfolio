@@ -541,7 +541,8 @@ test.describe('on a phone', () => {
       await page.goto('/')
       await frames(page)
       await frames(page)
-      expect(await states(page)).toEqual(['running', 'running', 'running', 'running'])
+      // WebKit may create the last animation a frame late.
+      await expect.poll(() => states(page)).toEqual(['running', 'running', 'running', 'running'])
       const card = page.getByRole('complementary', { name: 'En bref' })
       const line = await box(sky(page))
       expect((await box(card)).y).toBeGreaterThan(line.y + line.height)
