@@ -24,7 +24,10 @@ import Base from '@/layouts/Base.astro'
         <Field label="SIREN">992&nbsp;983&nbsp;148</Field>
         <Field label="SIRET">992&nbsp;983&nbsp;148&nbsp;00022</Field>
         <Field label="Contact">
-          <TextLink href={`mailto:${email}`} class="inline-flex min-h-11 items-center">
+          <TextLink
+            href={`mailto:${email}`}
+            class="relative after:absolute after:inset-x-0 after:-inset-y-3"
+          >
             {email}
           </TextLink>
         </Field>
