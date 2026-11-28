@@ -55,9 +55,10 @@ for (const width of [360, 390, 1440]) {
       const label = page.locator(`#${id}`).getByText(name)
       await expect(label).toBeInViewport()
       const header = (await page.getByRole('banner').boundingBox())!
+      // The scroll lands on a whole pixel under a header of fractional height.
       await expect
         .poll(async () => (await label.boundingBox())!.y)
-        .toBeGreaterThanOrEqual(header.y + header.height)
+        .toBeGreaterThan(header.y + header.height - 1)
     })
   }
 }
