@@ -163,10 +163,10 @@
   --animate-draw-compact: draw 980ms var(--ease-draw) 150ms backwards;
   --animate-rise: rise 420ms var(--ease-flow) 850ms backwards;
   --animate-rise-compact: rise 420ms var(--ease-flow) 640ms backwards;
-  --animate-flow: flow 1000ms linear 1550ms backwards;
-  --animate-flow-compact: flow 1000ms linear 1130ms backwards;
-  --animate-steady: steady 1000ms linear 1550ms backwards;
-  --animate-steady-compact: steady 1000ms linear 1130ms backwards;
+  --animate-flow: flow 1100ms linear 1550ms backwards;
+  --animate-flow-compact: flow 1100ms linear 1130ms backwards;
+  --animate-steady: steady 1100ms linear 1550ms backwards;
+  --animate-steady-compact: steady 1100ms linear 1130ms backwards;
   --animate-note: fade 520ms var(--ease-out) 1270ms backwards;
   --animate-note-compact: fade 520ms var(--ease-out) 1060ms backwards;
   --animate-arrive-menu: enter-down 600ms var(--ease-out) backwards;

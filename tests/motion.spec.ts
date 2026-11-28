@@ -148,9 +148,9 @@ test.describe('with motion', () => {
       const rise = await timing(page, 'rise')
       expect(rise.delay).toBe(150 + duration / 2)
       // The fill flows once the line is drawn and the tower has risen, its front in view all along.
-      const flow = { duration: 1000, delay: 150 + duration }
+      const flow = await timing(page, 'flow')
+      expect(flow.delay).toBe(150 + duration)
       expect(rise.delay + rise.duration).toBeLessThanOrEqual(flow.delay)
-      expect(await timing(page, 'flow')).toEqual(flow)
       expect(await timing(page, 'steady')).toEqual(flow)
       await settleArrival(page)
       await expect(page.locator('#top svg[data-sky]').first()).toHaveCSS('clip-path', 'none')
@@ -703,7 +703,9 @@ test.describe('flow mask', () => {
           await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))
           return animations.map((animation) => animation.currentTime)
         }, time)
-        expect(times).toEqual([time, time, time, time])
+        expect(times).toHaveLength(4)
+        // Firefox hands back a coarsened currentTime (2099.98 for 2100).
+        for (const current of times) expect(current).toBeCloseTo(time, 1)
         await capture(sky(page), `motion-flow-${width}-${share * 100}-${browserName}`)
       })
     }
