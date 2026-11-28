@@ -1,9 +1,8 @@
 import type { Locator, Page } from '@playwright/test'
-import { expect, test } from './fixtures'
+import { box, expect, test } from './fixtures'
 
 const sky = (page: Page) => page.locator('#top [data-arrival]')
 const reading = (page: Page) => page.locator('[data-reading]')
-const box = async (locator: Locator) => (await locator.boundingBox())!
 
 // Read from the computed style, so the values hold before, during and after the arrival.
 const timing = (page: Page, name: string, arrival = sky(page)) =>

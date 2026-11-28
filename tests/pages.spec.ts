@@ -1,10 +1,7 @@
 import { readFile } from 'node:fs/promises'
-import type { Locator, Page } from '@playwright/test'
-import { arrived, expect, test } from './fixtures'
-
-const widths = [360, 390, 768, 1280, 1440, 1920, 2560, 3440]
-const nbsp = '\u00a0'
-const box = async (locator: Locator) => (await locator.boundingBox())!
+import type { Page } from '@playwright/test'
+import { email, linkedin, malt } from '@/site'
+import { arrived, box, expect, footer, nbsp, test, widths } from './fixtures'
 
 const pages = [
   {
@@ -44,17 +41,6 @@ const header = {
   `,
 }
 
-const footer = `
-  - contentinfo:
-    - list:
-      - listitem:
-        - link "Comment ce site est fait":
-          - /url: /colophon/
-      - listitem:
-        - link "Mentions légales":
-          - /url: /mentions-legales/
-`
-
 const mains = {
   '/colophon/': `
     - main:
@@ -77,13 +63,13 @@ const mains = {
       - heading "Mentions légales" [level=1]
       - heading "Éditeur" [level=2]
       - definition:
-        - link "william.fontaine0308@gmail.com":
-          - /url: mailto:william.fontaine0308@gmail.com
+        - link "${email}":
+          - /url: mailto:${email}
       - heading "Hébergement" [level=2]
       - heading "Vos données" [level=2]
       - paragraph:
-        - link "william.fontaine0308@gmail.com":
-          - /url: mailto:william.fontaine0308@gmail.com
+        - link "${email}":
+          - /url: mailto:${email}
       - paragraph:
         - link "Comment ce site est fait":
           - /url: /colophon/
@@ -164,7 +150,7 @@ test('legal notice names the publisher, the host and the data processing', async
     Siège: 'Appartement 2, 45 rue Alfred de Musset, 63000 Clermont-Ferrand',
     SIREN: `992${nbsp}983${nbsp}148`,
     SIRET: `992${nbsp}983${nbsp}148${nbsp}00022`,
-    Contact: 'william.fontaine0308@gmail.com',
+    Contact: email,
     Publication: 'William Fontaine, directeur de la publication',
     Hébergeur: 'Cloudflare, Inc., 101 Townsend Street, San Francisco, CA 94107, États-Unis',
     Téléphone: `+1${nbsp}650${nbsp}319${nbsp}8930`,
@@ -288,10 +274,7 @@ test('home carries absolute share metadata and a Person JSON-LD', async ({ page 
     jobTitle: 'Développeur full-stack freelance',
     url: 'https://wfontaine.fr/',
     image: expect.stringMatching(/^https:\/\/wfontaine\.fr\/_astro\/.+/),
-    sameAs: [
-      'https://www.linkedin.com/in/william-fontaine',
-      'https://www.malt.fr/profile/williamfontaine',
-    ],
+    sameAs: [linkedin, malt],
   })
   // Search engines match the plain hyphen: only the visible line binds « full-stack ».
   await expect(

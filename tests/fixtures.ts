@@ -1,7 +1,28 @@
 import AxeBuilder from '@axe-core/playwright'
-import { expect, test as base, type ConsoleMessage, type Page } from '@playwright/test'
+import {
+  expect,
+  test as base,
+  type ConsoleMessage,
+  type Locator,
+  type Page,
+} from '@playwright/test'
 
 export { expect }
+
+export const widths = [360, 390, 768, 1280, 1440, 1920, 2560, 3440]
+export const nbsp = '\u00a0'
+export const box = async (locator: Locator) => (await locator.boundingBox())!
+
+export const footer = `
+  - contentinfo:
+    - list:
+      - listitem:
+        - link "Comment ce site est fait":
+          - /url: /colophon/
+      - listitem:
+        - link "Mentions légales":
+          - /url: /mentions-legales/
+`
 
 // The hero's parts move and fade in as the page opens: a measure taken then reads a passing frame.
 export async function arrived(page: Page) {
