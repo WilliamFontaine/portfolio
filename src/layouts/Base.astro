@@ -52,7 +52,8 @@ const shareImage = new URL('/og.png', Astro.site)
       addEventListener('load', () =>
         requestAnimationFrame(() => document.documentElement.toggleAttribute('data-settled', true)),
       )
-      observeReveals()
+      // WebKit runs module scripts before the stylesheet applies: measuring now lays out the unstyled page.
+      requestAnimationFrame(observeReveals)
     </script>
   </body>
 </html>

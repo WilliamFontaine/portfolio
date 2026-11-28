@@ -576,6 +576,57 @@ test.describe('flow mask', () => {
   }
 })
 
+// WebKit runs module scripts before the stylesheet applies: a late stylesheet makes that race certain.
+test.describe('while the stylesheet loads', () => {
+  test.use({ reducedMotion: 'no-preference' })
+
+  test.beforeEach(async ({ page }) => {
+    await page.route('**/_astro/*.css', async (route) => {
+      await new Promise((done) => setTimeout(done, 200))
+      await route.continue()
+    })
+  })
+
+  test('no transition starts from the browser default styles', async ({ page }) => {
+    await page.addInitScript(() => {
+      const runs: string[] = ((window as unknown as { runs: string[] }).runs = [])
+      addEventListener('transitionrun', (event) => {
+        const target = event.target as Element
+        const mark = target.closest('[data-reading] a')?.getAttribute('href') ?? ''
+        runs.push(`${mark} ${target.tagName.toLowerCase()} ${event.propertyName}`.trim())
+      })
+    })
+    await page.goto('/')
+    await arrived(page)
+    await expect(reading(page)).toHaveAttribute('data-ready')
+    await frames(page)
+    const runs = await page.evaluate(() => (window as unknown as { runs: string[] }).runs)
+    // Only the first stage, passed at the top of the page, turns to the accent colour.
+    expect(runs.filter((run) => !/^#top span border-\w+-color$/.test(run))).toEqual([])
+  })
+
+  for (const [width, height] of [
+    [390, 844],
+    [1440, 900],
+  ] as const) {
+    test(`every block below the fold waits to play at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height })
+      await page.goto('/')
+      await expect(page.locator('html')).toHaveAttribute('data-settled')
+      const below = await page
+        .locator('[data-reveal]')
+        .evaluateAll((blocks) =>
+          blocks.map((block) => block.getBoundingClientRect().top > innerHeight),
+        )
+      const pending = await page
+        .locator('[data-reveal]')
+        .evaluateAll((blocks) => blocks.map((block) => block.hasAttribute('data-pending')))
+      expect(below).toContain(true)
+      expect(pending).toEqual(below)
+    })
+  }
+})
+
 // Out of the fake clock, which replaces the performance timeline.
 test.describe('first paint', () => {
   test.use({ reducedMotion: 'no-preference' })
