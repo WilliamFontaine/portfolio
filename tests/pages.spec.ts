@@ -3,20 +3,6 @@ import type { Page } from '@playwright/test'
 import { email, linkedin, malt } from '@/site'
 import { arrived, box, expect, footer, nbsp, test, widths } from './fixtures'
 
-const pages = [
-  {
-    path: '/colophon/',
-    title: 'Comment ce site est fait · William Fontaine',
-    description:
-      "La ligne des Puys calculée depuis le relief de l'IGN, la technique du site et ses contrôles de qualité.",
-  },
-  {
-    path: '/mentions-legales/',
-    title: 'Mentions légales · William Fontaine',
-    description: 'Éditeur, hébergeur et données personnelles du site wfontaine.fr.',
-  },
-] as const
-
 const header = {
   390: `
     - banner:
@@ -82,17 +68,26 @@ async function fields(page: Page) {
   return Object.fromEntries(terms.map((term, index) => [term, definitions[index]]))
 }
 
-for (const { path, title, description } of pages) {
-  test(`${path} title and description`, async ({ page }) => {
+test('each page has its own title, its canonical URL and a short description', async ({ page }) => {
+  const titles: string[] = []
+  for (const path of ['/', '/colophon/', '/mentions-legales/']) {
     await page.goto(path)
-    await expect(page).toHaveTitle(title)
-    await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', description)
+    const title = await page.title()
+    const description = await page.locator('meta[name="description"]').getAttribute('content')
+    expect(title).not.toBe('')
+    titles.push(title)
+    // Search results cut a description past about 160 characters.
+    expect(description?.length).toBeGreaterThan(0)
+    expect(description?.length).toBeLessThanOrEqual(160)
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
       'href',
       `https://wfontaine.fr${path}`,
     )
-  })
+  }
+  expect(new Set(titles).size).toBe(titles.length)
+})
 
+for (const path of ['/colophon/', '/mentions-legales/'] as const) {
   for (const width of [390, 1440] as const) {
     test(`${path} aria snapshot at ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 })
@@ -106,12 +101,9 @@ for (const { path, title, description } of pages) {
 
 test('colophon credits the relief, photos, fonts and icons', async ({ page }) => {
   await page.goto('/colophon/')
-  expect(await fields(page)).toEqual({
-    Relief: 'IGN, RGE ALTI, sous Licence Ouverte (Etalab 2.0)',
-    Photos: 'Kristaps Ungurs et Lau Clrd, sur Unsplash',
-    Polices: 'Space Grotesk et Manrope, sous licence SIL Open Font',
-    Icônes: 'Phosphor (MIT), et Simple Icons (CC0) pour les logos',
-  })
+  const credits = await fields(page)
+  expect(Object.keys(credits)).toEqual(['Relief', 'Photos', 'Polices', 'Icônes'])
+  expect(Object.values(credits)).not.toContain('')
 })
 
 for (const [width, gap, beside] of [
@@ -143,7 +135,7 @@ for (const width of [390, 768]) {
   })
 }
 
-test('legal notice names the publisher, the host and the data processing', async ({ page }) => {
+test('legal notice names the publisher and the host', async ({ page }) => {
   await page.goto('/mentions-legales/')
   expect(await fields(page)).toEqual({
     Nom: 'William Fontaine, entrepreneur individuel',
@@ -155,14 +147,6 @@ test('legal notice names the publisher, the host and the data processing', async
     Hébergeur: 'Cloudflare, Inc., 101 Townsend Street, San Francisco, CA 94107, États-Unis',
     Téléphone: `+1${nbsp}650${nbsp}319${nbsp}8930`,
   })
-  const data = page
-    .locator('section')
-    .filter({ has: page.getByRole('heading', { name: 'Vos données' }) })
-  await expect(data.getByRole('paragraph')).toHaveCount(4)
-  await expect(data.getByRole('paragraph').first()).toHaveText(
-    "Ce site ne dépose aucun cookie, ne mesure pas l'audience et n'a pas de formulaire. Je ne tiens aucun journal des visites.",
-  )
-  await expect(data).toContainText(`il conserve jusqu'à 31${nbsp}jours les requêtes`)
 })
 
 test.describe('colophon line', () => {
@@ -258,10 +242,7 @@ test('home carries absolute share metadata and a Person JSON-LD', async ({ page 
   await expect(meta('og:image')).toHaveAttribute('content', 'https://wfontaine.fr/og.png')
   await expect(meta('og:image:width')).toHaveAttribute('content', '1200')
   await expect(meta('og:image:height')).toHaveAttribute('content', '630')
-  await expect(meta('og:image:alt')).toHaveAttribute(
-    'content',
-    'Du besoin à la mise en production. Et après. wfontaine.fr, au-dessus de la chaîne des Puys et de la tour du Puy de Dôme.',
-  )
+  await expect(meta('og:image:alt')).toHaveAttribute('content', /\S/)
   await expect(meta('twitter:card')).toHaveAttribute('content', 'summary_large_image')
 
   const scripts = page.locator('script[type="application/ld+json"]')

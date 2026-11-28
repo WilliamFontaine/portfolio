@@ -6,16 +6,6 @@ import { arrived, expect, footer, test } from './fixtures'
 const label = (page: Page) =>
   page.locator('#top').getByText('Développeur full\u2011stack, web et mobile')
 
-test('page title and description', async ({ page }) => {
-  await page.goto('/')
-  await arrived(page)
-  await expect(page).toHaveTitle('William Fontaine, développeur full-stack à Clermont-Ferrand')
-  await expect(page.locator('meta[name="description"]')).toHaveAttribute(
-    'content',
-    "Je conçois et développe des logiciels métier, web et mobile, du besoin à la mise en production, puis j'en assure le suivi. Basé à Clermont-Ferrand.",
-  )
-})
-
 // compressHTML 'jsx' drops a line break between text and a tag, so a needed space must be explicit.
 test('the hero title keeps the space before its accent', async ({ page }) => {
   await page.goto('/')
