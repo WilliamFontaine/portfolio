@@ -80,4 +80,5 @@ La fixture automatique de Playwright relève toute requête `/cdn-cgi/`, tout co
 - Les polices sont des chaînes dans `astro.config.ts` : knip ne voit pas les paquets `@fontsource-variable/*`, ils sont dans `ignoreDependencies`.
 - Un port 8787 occupé arrête `pnpm test` avec une erreur explicite : arrêter ce serveur par son PID.
 - `public/_headers` : un seul bloc par motif (cloudflare/workers-sdk#17139), `_astro/*` en cache d'un an y compris sa 404 (un fichier disparu pendant la propagation d'un déploiement), accepté.
+- `public/signature/` : les images de la signature mail de William, appelées par leur URL depuis chaque mail envoyé. Ni renommer ni déplacer.
 - Sous un agent, `astro dev` d'Astro 7 se détache (`ASTRO_DEV_BACKGROUND`) et s'arrête par `pnpm exec astro dev stop`.
