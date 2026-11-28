@@ -3,20 +3,36 @@ import Icon from './Icon.astro'
 
 interface Props {
   href: string
+  back?: boolean
+  class?: string
 }
 
-const { href } = Astro.props
+const { href, back, class: className } = Astro.props
 ---
 
 <a
   {href}
-  class="group inline-flex min-h-11 items-center gap-2 text-ui text-accent underline decoration-transparent decoration-2 underline-offset-6 hover:decoration-accent motion-safe:transition-colors"
+  class:list={[
+    'group inline-flex min-h-11 items-center gap-2 text-accent link-underline',
+    back ? 'text-ui-compact' : 'text-ui',
+    className,
+  ]}
 >
+  {back && (
+    <Icon
+      set="phosphor"
+      name="arrow-left"
+      size={16}
+      class="group-hover:-translate-x-1 motion-safe:transition-transform"
+    />
+  )}
   <slot />
-  <Icon
-    set="phosphor"
-    name="arrow-right"
-    size={18}
-    class="group-hover:translate-x-1 motion-safe:transition-transform"
-  />
+  {!back && (
+    <Icon
+      set="phosphor"
+      name="arrow-right"
+      size={18}
+      class="group-hover:translate-x-1 motion-safe:transition-transform"
+    />
+  )}
 </a>

@@ -294,6 +294,10 @@
   animation-timeline: scroll(root block);
 }
 
+@utility link-underline {
+  @apply underline decoration-transparent decoration-2 underline-offset-6 hover:decoration-accent motion-safe:transition-colors;
+}
+
 @utility reading-tail {
   clip-path: inset(0 var(--reading-inset, 0px) 0 calc(100% - var(--reading-inset, 0px) - 1px));
 }

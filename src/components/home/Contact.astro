@@ -46,10 +46,7 @@ const profiles = [
     <ul class="flex flex-wrap gap-4 text-ui md:gap-7">
       {profiles.map(([href, icon, name]) => (
         <li>
-          <a
-            {href}
-            class="group inline-flex min-h-11 items-center gap-2 underline decoration-transparent decoration-2 underline-offset-6 hover:decoration-accent motion-safe:transition-colors"
-          >
+          <a {href} class="group inline-flex min-h-11 items-center gap-2 link-underline">
             <Icon
               set="phosphor"
               name={icon}
