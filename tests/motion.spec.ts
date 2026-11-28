@@ -1,5 +1,5 @@
 import type { Locator, Page } from '@playwright/test'
-import { arrived, box, capture, expect, test } from './fixtures'
+import { arrived, box, capture, expect, scrollToEnd, test } from './fixtures'
 
 const sky = (page: Page) => page.locator('#top [data-arrival]')
 const reading = (page: Page) => page.locator('[data-reading]')
@@ -27,6 +27,22 @@ const frames = (page: Page) =>
   page.evaluate(
     () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))),
   )
+
+// Waits for a rendering update without requestAnimationFrame, which a paused fake clock freezes.
+const rendered = (page: Page) =>
+  page.evaluate(
+    () =>
+      new Promise<void>((done) => {
+        const once = new IntersectionObserver(() => {
+          once.disconnect()
+          done()
+        })
+        once.observe(document.body)
+      }),
+  )
+
+const scrollTo = (page: Page, y: number) =>
+  page.evaluate((y) => window.scrollTo({ top: y, behavior: 'instant' }), y)
 
 // Like Safari, WebKit only tabs to links with Option held.
 const tab = (browserName: string) => (browserName === 'webkit' ? 'Alt+Tab' : 'Tab')
@@ -317,24 +333,71 @@ test.describe('with motion', () => {
     expect(accent.delay).toBeGreaterThan(Math.max(...delays))
   })
 
-  test('a block plays once it rises into the upper three quarters of the screen', async ({
+  test('while the page scrolls, a block plays once it rises above 85% of the screen', async ({
+    page,
+  }) => {
+    // A scroll that never ends: its end event swallowed, the fallback timer frozen below.
+    await page.addInitScript(() =>
+      addEventListener('scrollend', (event) => event.stopImmediatePropagation(), { capture: true }),
+    )
+    await page.setViewportSize({ width: 1440, height: 1200 })
+    await page.goto('/')
+    const block = page.locator('#competences [data-reveal]').first()
+    await expect(block).toHaveAttribute('data-pending')
+    await page.clock.pauseAt(Date.now() + 1000)
+    const top = await block.evaluate((element) => element.getBoundingClientRect().top + scrollY)
+    await scrollTo(page, top - 1200 * 0.88)
+    await rendered(page)
+    await rendered(page)
+    await expect(block).not.toHaveAttribute('data-in')
+    await expect(block).toHaveAttribute('data-pending')
+    await scrollTo(page, top - 1200 * 0.8)
+    await expect(block).toHaveAttribute('data-in')
+  })
+
+  test('once the scroll stops, a block that shows above the reading line plays', async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1440, height: 1200 })
     await page.goto('/')
     const block = page.locator('#competences [data-reveal]').first()
     await expect(block).toHaveAttribute('data-pending')
+    const band = (await box(reading(page))).height
     const top = await block.evaluate((element) => element.getBoundingClientRect().top + scrollY)
-    const scrollTo = (y: number) =>
-      page.evaluate((y) => window.scrollTo({ top: y, behavior: 'instant' }), y)
-    await scrollTo(top - 1200 * 0.85)
-    await frames(page)
-    await frames(page)
-    await expect(block).not.toHaveAttribute('data-in')
+    await scrollTo(page, top - 1200 + band - 1)
+    await scrollSettled(page)
+    await page.clock.runFor(300)
+    await rendered(page)
     await expect(block).toHaveAttribute('data-pending')
-    await scrollTo(top - 1200 * 0.6)
-    await expect(block).not.toHaveAttribute('data-pending')
+    await scrollTo(page, top - 1200 + band + 40)
+    await expect(block).toHaveAttribute('data-in')
   })
+
+  for (const [width, height] of [
+    [390, 844],
+    [1440, 900],
+  ] as const) {
+    test(`no block stays hidden above the reading line at rest at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height })
+      await page.goto('/')
+      await expect(reading(page)).toHaveAttribute('data-ready')
+      const limit = height - (await box(reading(page))).height
+      const hidden = () =>
+        page.locator('[data-pending]:not([data-in])').evaluateAll(
+          (blocks, limit) =>
+            blocks.filter((block) => {
+              const { top, bottom } = block.getBoundingClientRect()
+              return top < limit && bottom > 0
+            }).length,
+          limit,
+        )
+      await scrollToEnd(page, async () => {
+        await scrollSettled(page)
+        await page.clock.runFor(300)
+        await expect.poll(hidden).toBe(0)
+      })
+    })
+  }
 
   test('jumping to the end of the page plays every block left', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 1290 })

@@ -83,12 +83,14 @@ const viewBox = `0 0 ${W} ${H}`
 )}
 
 <script>
+  import { readingHeight } from '@/scripts/reading'
+
   const motion = matchMedia('(prefers-reduced-motion: no-preference)')
   // WebKit may not have created the arrival's animations when this runs: pause them on the first frame.
   requestAnimationFrame(() => {
     if (!motion.matches) return
     // On a phone the arrival waits until half the line shows above the reading line (ReadingLine.astro).
-    const band = document.querySelector<HTMLElement>('[data-reading]')?.offsetHeight ?? 0
+    const band = readingHeight()
     for (const sky of document.querySelectorAll('[data-arrival]')) {
       for (const animation of sky.getAnimations({ subtree: true })) animation.pause()
       const wait = new IntersectionObserver(

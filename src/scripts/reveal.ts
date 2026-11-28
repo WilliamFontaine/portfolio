@@ -1,3 +1,5 @@
+import { readingHeight } from '@/scripts/reading'
+
 export const reveal =
   'motion-safe:not-print:data-pending:not-data-in:translate-y-fade motion-safe:not-print:data-pending:not-data-in:opacity-0 motion-safe:data-in:transition motion-safe:data-in:duration-640'
 
@@ -18,15 +20,27 @@ export function observeReveals() {
       },
     )
   }
-  // A block plays in the upper three quarters of the screen, where the eye is.
+  // While the page scrolls, a block plays once it rises high enough to be watched.
   const blocks = new IntersectionObserver(
     (entries) => {
       for (const entry of entries) {
         if (entry.isIntersecting) show(entry.target)
       }
     },
-    { rootMargin: '0px 0px -25% 0px' },
+    { rootMargin: '0px 0px -15% 0px' },
   )
+  const rest = () => {
+    const limit = innerHeight - readingHeight()
+    for (const block of document.querySelectorAll('[data-pending]')) {
+      const { top, bottom } = block.getBoundingClientRect()
+      if (top < limit && bottom > 0) show(block)
+    }
+  }
+  let resting: ReturnType<typeof setTimeout> | undefined
+  const settle = () => {
+    clearTimeout(resting)
+    resting = setTimeout(rest, 150)
+  }
   // Once the footer shows, the scroll can no longer lift the last blocks to that line.
   const end = new IntersectionObserver((entries) => {
     if (!entries.some((entry) => entry.isIntersecting)) return
@@ -38,6 +52,9 @@ export function observeReveals() {
     block.toggleAttribute('data-pending', true)
     blocks.observe(block)
   }
+  // scrollend is recent, and Playwright's Firefox wheel ends without one: a quiet spell also counts.
+  document.addEventListener('scrollend', rest)
+  addEventListener('scroll', settle, { passive: true })
   const footer = document.querySelector('footer')
   if (footer) end.observe(footer)
   document.addEventListener('focusin', ({ target }) => {
@@ -50,6 +67,9 @@ export function observeReveals() {
     () => {
       blocks.disconnect()
       end.disconnect()
+      document.removeEventListener('scrollend', rest)
+      removeEventListener('scroll', settle)
+      clearTimeout(resting)
       for (const block of document.querySelectorAll('[data-pending]')) {
         block.removeAttribute('data-pending')
         block.removeAttribute('data-in')
