@@ -21,8 +21,8 @@ const logos = await getEntries(
 ---
 
 <Base
-  title="Bannière LinkedIn · William Fontaine"
-  description="Bannière LinkedIn et image de partage de wfontaine.fr, à exporter."
+  title="Bannières · William Fontaine"
+  description="Bannière LinkedIn, bannières du profil GitHub et image de partage de wfontaine.fr, à exporter."
   noindex
 >
   <main class="flex flex-col items-start gap-10 p-10">
@@ -71,5 +71,29 @@ const logos = await getEntries(
         </p>
       </div>
     </section>
+    {(['light', 'dark'] as const).map((scheme) => (
+      <section
+        aria-label={`Bannière GitHub ${scheme === 'light' ? 'claire' : 'sombre'}`}
+        class:list={[
+          'relative h-80 w-320 shrink-0 overflow-hidden bg-surface',
+          scheme === 'light' ? 'scheme-light' : 'scheme-dark',
+        ]}
+      >
+        <div class="absolute inset-x-0 bottom-0">
+          <Skyline variant="fill" id={`github-${scheme}`} still class="h-24" />
+        </div>
+        <div class="absolute top-10 left-16 flex flex-col items-start gap-4">
+          <p class="flex items-center gap-3 font-display text-link-lg text-ink">
+            <Monogram size={36} />
+            William Fontaine
+          </p>
+          <p class="font-display text-display-sm whitespace-nowrap text-ink">
+            Du besoin à&nbsp;la mise en production.
+            <br />
+            <span class="text-accent">Et&nbsp;après.</span>
+          </p>
+        </div>
+      </section>
+    ))}
   </main>
 </Base>

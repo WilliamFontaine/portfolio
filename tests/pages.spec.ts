@@ -199,9 +199,9 @@ test('/colophon without a slash redirects to /colophon/', async ({ request }) =>
 test.describe('banner page', () => {
   test.use({ colorScheme: 'dark' })
 
-  test('is noindex, stays light and holds the banner and the share image', async ({ page }) => {
+  test('is noindex and holds the banners and the share image', async ({ page }) => {
     await page.goto('/banniere/')
-    await expect(page).toHaveTitle('Bannière LinkedIn · William Fontaine')
+    await expect(page).toHaveTitle('Bannières · William Fontaine')
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex')
     await expect(page.locator('link[rel="canonical"]')).toHaveCount(0)
 
@@ -213,6 +213,13 @@ test.describe('banner page', () => {
     const share = page.getByRole('region', { name: 'Image de partage' })
     expect(await box(share)).toMatchObject({ width: 1200, height: 630 })
     await expect(share).toHaveCSS('background-color', 'rgb(250, 246, 243)')
+
+    const light = page.getByRole('region', { name: 'Bannière GitHub claire' })
+    const dark = page.getByRole('region', { name: 'Bannière GitHub sombre' })
+    expect(await box(light)).toMatchObject({ width: 1280, height: 320 })
+    expect(await box(dark)).toMatchObject({ width: 1280, height: 320 })
+    await expect(light).toHaveCSS('color-scheme', 'light')
+    await expect(dark).toHaveCSS('color-scheme', 'dark')
   })
 })
 
