@@ -159,10 +159,10 @@
   --animate-arrive-menu: enter-down 600ms var(--ease-out) backwards;
   --animate-arrive-label: enter 700ms var(--ease-out) 80ms backwards;
   --animate-arrive-title: lift 900ms var(--ease-out) backwards;
-  --animate-arrive-lead: enter 700ms var(--ease-out) 220ms backwards;
+  --animate-arrive-lead: lift 1100ms var(--ease-out) backwards;
   --animate-arrive-card: enter 800ms var(--ease-out) 280ms backwards;
   --animate-arrive-actions: enter 700ms var(--ease-out) 340ms backwards;
-  --animate-arrive-accent: enter 600ms var(--ease-out) 650ms backwards;
+  --animate-arrive-accent: kindle 700ms var(--ease-out) 650ms backwards;
   --animate-beacon: beacon 800ms var(--ease-flow);
   --animate-draw-contact: draw 700ms var(--ease-flow);
   --animate-route: route linear both;
@@ -214,10 +214,16 @@
     }
   }
 
-  /* The title is the page's largest paint: it moves but never starts hidden. */
+  /* The title and the lead hold the page's largest paint: they move but never start hidden. */
   @keyframes lift {
     from {
       translate: 0 calc(var(--spacing-fade) * 1.5);
+    }
+  }
+
+  @keyframes kindle {
+    from {
+      color: var(--color-ink);
     }
   }
 
