@@ -1,4 +1,4 @@
-import { expect, test } from './fixtures'
+import { arrived, expect, test } from './fixtures'
 
 const accent = { light: 'rgb(163, 62, 37)', dark: 'rgb(233, 134, 103)' }
 
@@ -8,6 +8,7 @@ for (const scheme of ['light', 'dark'] as const) {
       await page.emulateMedia({ colorScheme: scheme })
       await page.setViewportSize({ width, height: 900 })
       await page.goto('/')
+      await arrived(page)
       expect((await makeAxeBuilder().analyze()).violations).toEqual([])
     })
 

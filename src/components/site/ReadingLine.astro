@@ -16,8 +16,7 @@ const layers = [
   aria-hidden="true"
   class="group/reading pointer-events-none fixed inset-x-0 bottom-0 z-10 hidden supports-animation-timeline:motion-safe:block"
 >
-  <div class="h-reading-fade bg-linear-to-t from-surface"></div>
-  <div class="relative h-reading bg-surface">
+  <div class="relative h-reading bg-surface/70 backdrop-blur-band">
     <div data-marks class="absolute inset-x-0 top-0 bottom-1.5">
       {layers.map((layer) => (
         <svg

@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test'
-import { expect, test } from './fixtures'
+import { arrived, expect, test } from './fixtures'
 
 const email = 'william.fontaine0308@gmail.com'
 // innerText applies the label's uppercase transform, hence the case-insensitive patterns.
@@ -13,6 +13,12 @@ test('page title and description', async ({ page }) => {
     'content',
     "Je conçois et développe des logiciels métier, web et mobile, du besoin à la mise en production, puis j'en assure le suivi. Basé à Clermont-Ferrand.",
   )
+})
+
+// compressHTML 'jsx' drops a line break between text and a tag, so a needed space must be explicit.
+test('the hero title keeps the space before its accent', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(/production\. Et\saprès\.$/)
 })
 
 test('every menu link leads to its section', async ({ page }) => {
@@ -66,6 +72,7 @@ for (const width of [360, 390, 1440]) {
 test('menu links offer a 44px target, as every other standalone link', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto('/')
+  await arrived(page)
   for (const link of await page.getByRole('navigation').getByRole('link').all()) {
     expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44)
   }

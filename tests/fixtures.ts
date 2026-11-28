@@ -3,8 +3,23 @@ import { expect, test as base, type ConsoleMessage, type Page } from '@playwrigh
 
 export { expect }
 
+// The hero's parts move and fade in as the page opens: a measure taken then reads a passing frame.
+export async function arrived(page: Page) {
+  await page.waitForFunction(() =>
+    document
+      .getAnimations()
+      .every(
+        (animation) =>
+          !['enter', 'enter-down', 'lift'].includes((animation as CSSAnimation).animationName),
+      ),
+  )
+}
+
 // By wheel steps, not one jump, so that every block on the way reveals.
 export async function scrollToEnd(page: Page, settle = async () => {}) {
+  // WebKit drops a wheel over the header while it arrives.
+  const { width, height } = page.viewportSize()!
+  await page.mouse.move(width / 2, height / 2)
   const top = () => page.evaluate(() => window.scrollY)
   const atEnd = () =>
     page.evaluate(() => window.scrollY + innerHeight >= document.documentElement.scrollHeight - 1)
