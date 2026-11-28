@@ -26,7 +26,7 @@ function errorsIn(text: string) {
   const report = (rule: string, index: number) =>
     errors.push(`${rule}: «${text.slice(Math.max(0, index - 20), index + 20)}»`)
   for (const m of text.matchAll(/[\u2013\u2014]/g)) report('em or en dash', m.index)
-  for (const m of text.matchAll(/full-stack/gi)) report('U+002D in full-stack', m.index)
+  for (const m of text.matchAll(/full-stack|au-dessus/gi)) report(`U+002D in ${m[0]}`, m.index)
   for (const m of text.matchAll(/[?;]/g)) {
     if (text[m.index - 1] !== narrow) report(`no U+202F before ${m[0]}`, m.index)
   }
