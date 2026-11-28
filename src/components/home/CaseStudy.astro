@@ -22,7 +22,12 @@ const steps = [
 const drawn = (box: number) => Math.max(1, data.photo.width / data.photo.height / box)
 const wide = drawn(4 / 5)
 const compact = drawn(4 / 3)
-const sizes = `(min-width: 1440px) ${Math.ceil(490 * wide)}px, (min-width: 1024px) calc((100vw - 264px) * ${((5 / 12) * wide).toFixed(4)}), calc((100vw - 48px) * ${compact.toFixed(4)})`
+// Container's px-6 and lg:px-24, max-w-page, the article's lg:gap-18 and its 5fr column.
+const phoneGutters = 2 * 24
+const desktopGutters = 2 * 96 + 72
+const column = 5 / 12
+const widest = (1440 - desktopGutters) * column
+const sizes = `(min-width: 1440px) ${Math.ceil(widest * wide)}px, (min-width: 1024px) calc((100vw - ${desktopGutters}px) * ${(column * wide).toFixed(4)}), calc((100vw - ${phoneGutters}px) * ${compact.toFixed(4)})`
 ---
 
 <article
