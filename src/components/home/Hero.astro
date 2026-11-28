@@ -54,7 +54,7 @@ const facts = [
     </div>
     <aside
       aria-label="En bref"
-      class="flex flex-col gap-5 rounded-md border border-line bg-surface-raised p-6 max-xl:order-last max-xl:mx-page max-xl:mt-8 md:max-w-104 md:max-xl:mt-12 md:p-8 motion-safe:animate-arrive-card"
+      class="flex flex-col gap-5 rounded-md border border-line bg-surface-raised p-6 max-xl:order-last max-xl:mx-page max-xl:mt-8 md:p-8 md:max-xl:mt-12 md:max-xl:grid md:max-xl:grid-cols-lead-rest md:max-xl:items-center md:max-xl:gap-10 motion-safe:animate-arrive-card"
     >
       <div class="flex items-center gap-4">
         <Picture
@@ -75,7 +75,7 @@ const facts = [
           </p>
         </div>
       </div>
-      <ul class="flex flex-col gap-3 border-t border-line pt-5 text-ui font-normal">
+      <ul class="flex flex-col gap-3 border-t border-line pt-5 text-ui font-normal md:max-xl:border-t-0 md:max-xl:border-l md:max-xl:pt-0 md:max-xl:pl-10">
         {facts.map(([icon, fact]) => (
           <li class="flex items-start gap-3">
             <Icon set="phosphor" name={icon} size={18} class="mt-0.5 text-structure" />

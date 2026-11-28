@@ -290,6 +290,10 @@
   grid-template-columns: minmax(0, 1fr) --spacing(104);
 }
 
+@utility grid-cols-lead-rest {
+  grid-template-columns: auto minmax(0, 1fr);
+}
+
 @utility grid-cols-narrow-wide {
   grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
 }

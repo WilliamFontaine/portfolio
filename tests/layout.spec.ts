@@ -178,6 +178,25 @@ test.describe('with motion', () => {
   }
 })
 
+for (const [width, wide] of [
+  [390, false],
+  [1024, true],
+] as const) {
+  test(`below xl the hero card ${wide ? 'puts its facts beside' : 'stacks its facts under'} the portrait at ${width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 800 })
+    await page.goto('/')
+    await arrived(page)
+    const card = page.getByRole('complementary', { name: 'En bref' })
+    const portrait = await card.getByRole('img').boundingBox()
+    const facts = await card.getByRole('list').boundingBox()
+    expect(facts!.y < portrait!.y + portrait!.height).toBe(wide)
+    const pitch = await page.locator('#top h1').locator('..').boundingBox()
+    if (wide) expect((await card.boundingBox())!.width).toBe(pitch!.width)
+  })
+}
+
 test('the hero card has the radius of the other cards', async ({ page }) => {
   await page.goto('/')
   const radius = await page
