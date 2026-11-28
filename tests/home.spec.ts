@@ -8,6 +8,7 @@ const label = (page: Page) =>
 
 test('page title and description', async ({ page }) => {
   await page.goto('/')
+  await arrived(page)
   await expect(page).toHaveTitle('William Fontaine, développeur full-stack à Clermont-Ferrand')
   await expect(page.locator('meta[name="description"]')).toHaveAttribute(
     'content',
@@ -18,12 +19,14 @@ test('page title and description', async ({ page }) => {
 // compressHTML 'jsx' drops a line break between text and a tag, so a needed space must be explicit.
 test('the hero title keeps the space before its accent', async ({ page }) => {
   await page.goto('/')
+  await arrived(page)
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(/production\. Et\saprès\.$/)
 })
 
 test('every menu link leads to its section', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto('/')
+  await arrived(page)
   await expect(label(page)).toHaveText(
     /^développeur full\u2011stack, web et mobile · clermont-ferrand$/i,
     { useInnerText: true },
@@ -88,6 +91,7 @@ for (const [width, lines] of [
   }) => {
     await page.setViewportSize({ width, height: 900 })
     await page.goto('/')
+    await arrived(page)
     const label = page.locator('#terragree').getByText('TerrAgree · gestion forestière')
     expect((await label.innerText()).toLowerCase().split('\n')).toEqual(lines)
     const lineHeight = parseFloat(await label.evaluate((p) => getComputedStyle(p).lineHeight))
@@ -97,6 +101,7 @@ for (const [width, lines] of [
 
 test('mail, LinkedIn and Malt links reach their targets', async ({ page }) => {
   await page.goto('/')
+  await arrived(page)
   const mail = page.getByRole('link', { name: email })
   await expect(mail).toHaveAttribute('href', `mailto:${email}`)
   await expect(mail).toHaveText(email)
@@ -116,6 +121,7 @@ for (const width of [360, 390]) {
   }) => {
     await page.setViewportSize({ width, height: 900 })
     await page.goto('/')
+    await arrived(page)
     const header = page.getByRole('banner')
     await expect(header.getByRole('navigation')).toHaveCount(0)
     await expect(header.getByRole('link')).toHaveText(['William Fontaine', "M'écrire"])
@@ -168,6 +174,7 @@ for (const [width, banner] of [
   test(`header and footer aria snapshots at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 })
     await page.goto('/')
+    await arrived(page)
     await expect(page.getByRole('banner')).toMatchAriaSnapshot(banner)
     await expect(page.getByRole('contentinfo')).toMatchAriaSnapshot(footer)
   })
