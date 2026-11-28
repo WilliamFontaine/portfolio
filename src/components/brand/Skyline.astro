@@ -32,7 +32,7 @@ const front = Array.from({ length: steps }, (_, i) => ({
       class:list={[
         'absolute inset-0 size-full overflow-visible',
         arrives &&
-          'motion-safe:animate-draw-compact motion-safe:will-change-transform md:motion-safe:animate-draw',
+          'motion-safe:not-print:animate-draw-compact motion-safe:will-change-transform md:motion-safe:not-print:animate-draw',
       ]}
       viewBox={viewBox}
       preserveAspectRatio="xMidYMin slice"
@@ -49,7 +49,10 @@ const front = Array.from({ length: steps }, (_, i) => ({
           <rect width={W} height={H} fill="#fff" />
           <g
             transform="translate(0 520)"
-            class:list={[arrives && 'motion-safe:animate-flow-compact md:motion-safe:animate-flow']}
+            class:list={[
+              arrives &&
+                'motion-safe:not-print:animate-flow-compact md:motion-safe:not-print:animate-flow',
+            ]}
           >
             {front.map(({ y, opacity }) => (
               <use href={`#area-${props.id}`} {y} fill-opacity={opacity} />
@@ -69,7 +72,8 @@ const front = Array.from({ length: steps }, (_, i) => ({
       data-sky
       class:list={[
         'absolute inset-0 size-full overflow-visible text-sky-top',
-        arrives && 'motion-safe:animate-draw-compact md:motion-safe:animate-draw',
+        arrives &&
+          'motion-safe:not-print:animate-draw-compact md:motion-safe:not-print:animate-draw',
       ]}
       viewBox={viewBox}
       preserveAspectRatio="xMidYMin slice"
@@ -81,7 +85,8 @@ const front = Array.from({ length: steps }, (_, i) => ({
         fill="currentColor"
         class:list={[
           'origin-bottom transform-fill',
-          arrives && 'motion-safe:animate-rise-compact md:motion-safe:animate-rise',
+          arrives &&
+            'motion-safe:not-print:animate-rise-compact md:motion-safe:not-print:animate-rise',
         ]}
         set:html={towerMarkup}
       />
