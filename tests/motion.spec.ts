@@ -409,32 +409,63 @@ test.describe('with motion', () => {
     await expect(page.locator('[data-pending]')).toHaveCount(0)
   })
 
-  test('the reading band is frosted glass over the page', async ({ page }) => {
+  test('the reading band is frosted glass that fades out above the line', async ({ page }) => {
     await page.goto('/')
-    const band = reading(page).locator('> div').first()
-    await expect(band).toHaveCSS('backdrop-filter', 'blur(12px)')
-    expect(await band.evaluate((element) => getComputedStyle(element).backgroundColor)).toMatch(
+    const glass = reading(page).locator('> div').first()
+    await expect(glass).toHaveCSS('backdrop-filter', 'blur(12px)')
+    expect(await glass.evaluate((element) => getComputedStyle(element).backgroundColor)).toMatch(
       /[,/] 0\.7\)$/,
     )
+    await expect(glass).toHaveCSS('mask-image', /^linear-gradient\(to top, /)
+    expect((await box(reading(page))).y - (await box(glass)).y).toBe(24)
+    await expect(reading(page).locator('[data-marks]')).toHaveCSS('mask-image', 'none')
   })
 
-  test('the last footer link ends above the reading line', async ({ page }) => {
+  test('the reading band turns dark over the dark contact and footer', async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'light' })
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.goto('/')
+    await expect(reading(page)).toHaveAttribute('data-ready')
+    const glass = reading(page).locator('> div').first()
+    const ring = reading(page).locator('a[href="#top"] > span').first()
+    const light = 'rgb(250, 246, 243)'
+    const dark = 'rgb(18, 14, 12)'
+    const { height } = await box(reading(page))
+    const top = await page
+      .locator('#contact')
+      .evaluate((element) => element.getBoundingClientRect().top + scrollY)
+    await expect(ring).toHaveCSS('background-color', light)
+    // The band changes scheme once the island covers it to its middle.
+    await scrollTo(page, top - 900 + height / 2 - 4)
+    await expect(ring).toHaveCSS('background-color', light)
+    await scrollTo(page, top - 900 + height / 2 + 4)
+    await expect(ring).toHaveCSS('background-color', dark)
+    expect(await glass.evaluate((element) => getComputedStyle(element).backgroundColor)).toMatch(
+      /^(rgba\(18, 14, 12, 0\.7\)|oklab\(0\.1\d* )/,
+    )
+    await scrollTo(page, top + 10000)
+    await expect(ring).toHaveCSS('background-color', dark)
+    await scrollTo(page, 0)
+    await expect(ring).toHaveCSS('background-color', light)
+  })
+
+  test('the last footer link ends above the reading band', async ({ page }) => {
     await page.goto('/')
     // WebKit drops a wheel over the header while it arrives.
     await page.mouse.move(400, 400)
     await page.mouse.wheel(0, 20000)
     const link = page.getByRole('contentinfo').getByRole('link').last()
     await expect(reading(page)).toHaveAttribute('data-done')
-    const top = (await box(reading(page))).y
+    const top = (await box(reading(page).locator('> div').first())).y
     await expect
       .poll(async () => (await box(link)).y + (await box(link)).height)
       .toBeLessThanOrEqual(top)
   })
 
-  test('the reading line never covers the keyboard focus', async ({ page, browserName }) => {
+  test('the reading band never covers the keyboard focus', async ({ page, browserName }) => {
     await page.setViewportSize({ width: 1440, height: 900 })
     await page.goto('/')
-    const top = (await box(reading(page))).y
+    const top = (await box(reading(page).locator('> div').first())).y
     const focused = page.locator(':focus')
     for (const link of await page.getByRole('link').all()) {
       await page.keyboard.press(tab(browserName))

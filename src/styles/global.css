@@ -27,7 +27,10 @@
   --spacing-sky-colophon: 260px;
   --spacing-reading: max(34px, calc(2.42vw + 10px));
   --spacing-safe-bottom: env(safe-area-inset-bottom, 0px);
-  --spacing-reading-clearance: calc(var(--spacing-reading) + var(--spacing-safe-bottom));
+  --spacing-reading-feather: 24px;
+  --spacing-reading-clearance: calc(
+    var(--spacing-reading) + var(--spacing-reading-feather) + var(--spacing-safe-bottom)
+  );
 
   --text-*: initial;
   --text-display: 64px;
@@ -296,6 +299,39 @@
 
 @utility link-underline {
   @apply underline decoration-transparent decoration-2 underline-offset-6 hover:decoration-accent motion-safe:transition-colors;
+}
+
+@utility reading-feather {
+  mask-image: linear-gradient(
+    to top,
+    black calc(100% - var(--spacing-reading-feather)),
+    transparent
+  );
+}
+
+/* The reading band sits outside the page's sections: they share a timeline through the body. */
+@utility reading-scope {
+  timeline-scope: --reading-dark;
+}
+
+/* An auto inset would measure from the scroll padding, which already clears the band. */
+@utility reading-dark {
+  view-timeline: --reading-dark;
+  view-timeline-inset: 0;
+}
+
+/* The band takes the dark scheme once the dark island covers it to its middle. */
+@utility reading-scheme {
+  animation-name: reading-dark;
+  animation-timeline: --reading-dark;
+  animation-range: entry calc(var(--spacing-reading) / 2 + var(--spacing-safe-bottom)) exit 100%;
+}
+
+@keyframes reading-dark {
+  from,
+  to {
+    color-scheme: dark;
+  }
 }
 
 @utility reading-tail {

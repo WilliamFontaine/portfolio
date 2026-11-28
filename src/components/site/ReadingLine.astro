@@ -14,9 +14,10 @@ const layers = [
 <div
   data-reading
   aria-hidden="true"
-  class="group/reading pointer-events-none fixed inset-x-0 bottom-0 z-10 hidden supports-animation-timeline:motion-safe:block"
+  class="group/reading pointer-events-none fixed inset-x-0 bottom-0 z-10 hidden reading-scheme supports-animation-timeline:motion-safe:block"
 >
-  <div class="relative h-reading bg-surface/70 backdrop-blur-band">
+  <div class="absolute inset-x-0 -top-reading-feather bottom-0 bg-surface/70 reading-feather backdrop-blur-band"></div>
+  <div class="relative h-reading">
     <div data-marks class="absolute inset-x-0 top-0 bottom-1.5">
       {layers.map((layer) => (
         <svg
@@ -49,7 +50,7 @@ const layers = [
       </div>
     </div>
   </div>
-  <div class="h-safe-bottom bg-surface"></div>
+  <div class="h-safe-bottom"></div>
   <Container>
     <div data-gutter></div>
   </Container>
