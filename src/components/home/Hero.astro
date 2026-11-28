@@ -29,7 +29,7 @@ const facts = [
 ] as const
 ---
 
-<section id="top" class="pt-8 max-xl:flex max-xl:flex-col md:pt-24">
+<section id="top" class="pt-8 max-xl:flex max-xl:flex-col md:pt-hero-top">
   <Container class="grid grid-cols-hero items-center gap-18 max-xl:contents">
     <div class="flex flex-col gap-4.5 max-xl:mx-page md:gap-6">
       <Label class="motion-safe:animate-arrive-label">
@@ -85,6 +85,6 @@ const facts = [
       </ul>
     </aside>
   </Container>
-  <Skyline variant="fill" id="hero" class="mt-8 h-sky-hero-compact md:mt-16 lg:h-sky-hero" />
+  <Skyline variant="fill" id="hero" class="mt-8 h-sky-hero-compact md:mt-hero-sky lg:h-sky-hero" />
 </section>
 <script type="application/ld+json" set:html={JSON.stringify(person)} />

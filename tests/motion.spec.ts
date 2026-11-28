@@ -522,25 +522,37 @@ test.describe('with motion', () => {
   })
 })
 
-test.describe('on a phone', () => {
+test.describe('with the arrival script on real frames', () => {
   // The script's first-frame pause needs real frames, which Playwright's fake clock turns into timers.
   test.use({ reducedMotion: 'no-preference', viewport: { width: 390, height: 480 } })
 
-  // Mobile Safari's visible viewport on common iPhones, then a landscape tablet and a small laptop.
+  // Mobile Safari's visible viewport on common iPhones, a landscape tablet, then laptop windows.
   for (const [width, height] of [
     [390, 664],
     [393, 659],
     [430, 739],
     [1024, 768],
     [1140, 800],
+    [1280, 720],
+    [1280, 800],
+    [1366, 650],
+    [1536, 730],
   ] as const) {
-    test(`the arrival plays on landing, the card after the line, at ${width}x${height}`, async ({
-      page,
-    }) => {
+    test(`the arrival plays on landing at ${width}x${height}`, async ({ page }) => {
       await page.setViewportSize({ width, height })
       await page.goto('/')
       // A waiting arrival stays paused and never ends: ending proves it played.
       await expect.poll(() => running(page), { timeout: 10000 }).toBe(0)
+    })
+  }
+
+  for (const width of [390, 1024]) {
+    test(`below xl the card comes after the line, the title first in the DOM, at ${width}px`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 800 })
+      await page.goto('/')
+      await arrived(page)
       const card = page.getByRole('complementary', { name: 'En bref' })
       const line = await box(sky(page))
       expect((await box(card)).y).toBeGreaterThan(line.y + line.height)

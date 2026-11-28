@@ -14,7 +14,7 @@ import Base from '@/layouts/Base.astro'
   noindex
 >
   <Header />
-  <main class="flex grow flex-col justify-between pt-16 md:pt-32">
+  <main class="flex grow flex-col justify-between pt-16 md:pt-not-found-top">
     <Container class="flex w-full flex-col gap-4.5 md:gap-6">
       <Label>Erreur 404</Label>
       <h1 class="max-w-text text-display-compact md:text-display">Cette page n'existe pas</h1>
@@ -29,7 +29,7 @@ import Base from '@/layouts/Base.astro'
     <Skyline
       variant="fill"
       id="not-found"
-      class="mt-14 max-h-sky-hero-compact min-h-sky-hero-compact grow md:mt-24 lg:max-h-sky-hero"
+      class="mt-14 max-h-sky-hero-compact min-h-sky-hero-compact grow md:mt-not-found-sky lg:max-h-sky-hero"
     />
   </main>
   <Footer />

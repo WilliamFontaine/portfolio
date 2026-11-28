@@ -290,8 +290,14 @@ test.describe('not found', () => {
     await expect(page.getByRole('contentinfo')).toMatchAriaSnapshot(footer)
   })
 
+  // Common laptop windows, a 1366x768 screen giving the shortest, then larger screens.
   for (const [width, height] of [
     [390, 900],
+    [1024, 768],
+    [1280, 720],
+    [1366, 650],
+    [1440, 790],
+    [1536, 730],
     [1024, 900],
     [1440, 900],
     [1920, 900],
