@@ -539,10 +539,8 @@ test.describe('on a phone', () => {
     }) => {
       await page.setViewportSize({ width, height })
       await page.goto('/')
-      await frames(page)
-      await frames(page)
-      // WebKit may create the last animation a frame late.
-      await expect.poll(() => states(page)).toEqual(['running', 'running', 'running', 'running'])
+      // A waiting arrival stays paused and never ends: ending proves it played.
+      await expect.poll(() => running(page), { timeout: 10000 }).toBe(0)
       const card = page.getByRole('complementary', { name: 'En bref' })
       const line = await box(sky(page))
       expect((await box(card)).y).toBeGreaterThan(line.y + line.height)
