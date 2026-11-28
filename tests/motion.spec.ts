@@ -1,5 +1,5 @@
 import type { Locator, Page } from '@playwright/test'
-import { box, capture, expect, test } from './fixtures'
+import { arrived, box, capture, expect, test } from './fixtures'
 
 const sky = (page: Page) => page.locator('#top [data-arrival]')
 const reading = (page: Page) => page.locator('[data-reading]')
@@ -291,10 +291,10 @@ test.describe('with motion', () => {
       })
     expect(await arrival(page.getByRole('banner'))).toEqual({ name: 'enter-down', delay: 0 })
     expect(await arrival(title)).toEqual({ name: 'lift', delay: 0 })
+    expect(await arrival(hero.locator('h1 + p'))).toEqual({ name: 'lift', delay: 0 })
     const delays: number[] = []
     for (const part of [
       hero.locator('p').first(),
-      hero.locator('h1 + p'),
       hero.getByRole('complementary', { name: 'En bref' }),
       hero.locator('div:has(> a[href="#contact"])'),
     ]) {
@@ -304,22 +304,8 @@ test.describe('with motion', () => {
     }
     expect(delays).toEqual(delays.toSorted((a, b) => a - b))
     const accent = await arrival(title.locator('span'))
-    expect(accent.name).toBe('enter')
+    expect(accent.name).toBe('kindle')
     expect(accent.delay).toBeGreaterThan(Math.max(...delays))
-    // The title is the page's largest paint: hiding it at first would delay it.
-    const lift = await page.evaluate(() => {
-      const find = (rules: CSSRuleList): string | undefined => {
-        for (const rule of rules) {
-          if (rule instanceof CSSKeyframesRule && rule.name === 'lift') return rule.cssText
-          const nested = 'cssRules' in rule ? find(rule.cssRules as CSSRuleList) : undefined
-          if (nested) return nested
-        }
-        return undefined
-      }
-      return [...document.styleSheets].map((sheet) => find(sheet.cssRules)).find(Boolean)
-    })
-    expect(lift).toContain('translate')
-    expect(lift).not.toContain('opacity')
   })
 
   test('a block plays once it rises into the upper three quarters of the screen', async ({
@@ -553,6 +539,42 @@ test.describe('flow mask', () => {
         await capture(sky(page), `motion-flow-${width}-${share * 100}-${browserName}`)
       })
     }
+  }
+})
+
+// Out of the fake clock, which replaces the performance timeline.
+test.describe('first paint', () => {
+  test.use({ reducedMotion: 'no-preference' })
+
+  // On a phone the lead paragraph is the largest paint, on a desktop the title: neither may start hidden.
+  for (const width of [390, 1440]) {
+    test(`the hero's largest paint lands with the first paint at ${width}px`, async ({
+      page,
+      browserName,
+    }) => {
+      // WebKit dates this paint 120 to 250 ms late even with nothing hidden; Lighthouse runs Chromium.
+      test.skip(
+        browserName === 'webkit',
+        'WebKit reports the largest paint late without a cause here',
+      )
+      await page.setViewportSize({ width, height: 900 })
+      await page.goto('/')
+      await arrived(page)
+      const paints = await page.evaluate(() =>
+        PerformanceObserver.supportedEntryTypes.includes('largest-contentful-paint')
+          ? new Promise<{ first: number; largest: number; element: string }>((resolve) => {
+              const first = performance.getEntriesByName('first-contentful-paint')[0]!.startTime
+              new PerformanceObserver((list) => {
+                const entry = list.getEntries().at(-1) as LargestContentfulPaint
+                const element = entry.element?.outerHTML.slice(0, 80) ?? ''
+                resolve({ first, largest: entry.startTime, element })
+              }).observe({ type: 'largest-contentful-paint', buffered: true })
+            })
+          : null,
+      )
+      test.skip(!paints, 'This engine reports no largest-contentful-paint')
+      expect(paints!.largest - paints!.first, paints!.element).toBeLessThan(100)
+    })
   }
 })
 
