@@ -526,11 +526,13 @@ test.describe('on a phone', () => {
   // The script's first-frame pause needs real frames, which Playwright's fake clock turns into timers.
   test.use({ reducedMotion: 'no-preference', viewport: { width: 390, height: 480 } })
 
-  // Mobile Safari's visible viewport on common iPhones, below its address bar.
+  // Mobile Safari's visible viewport on common iPhones, then a landscape tablet and a small laptop.
   for (const [width, height] of [
     [390, 664],
     [393, 659],
     [430, 739],
+    [1024, 768],
+    [1140, 800],
   ] as const) {
     test(`the arrival plays on landing, the card after the line, at ${width}x${height}`, async ({
       page,
