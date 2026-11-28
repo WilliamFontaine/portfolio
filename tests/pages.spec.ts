@@ -292,6 +292,11 @@ test.describe('not found', () => {
 
   for (const [width, height] of [
     [390, 900],
+    [1024, 900],
+    [1440, 900],
+    [1920, 900],
+    [2560, 900],
+    [3440, 900],
     [2560, 1440],
   ] as const) {
     test(`the line rests on the footer at the bottom of a ${width}x${height} window`, async ({
@@ -299,6 +304,7 @@ test.describe('not found', () => {
     }) => {
       await page.setViewportSize({ width, height })
       await page.goto('/inexistant/')
+      expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(height)
       const { y, height: footerHeight } = await box(page.getByRole('contentinfo'))
       expect(y + footerHeight).toBe(height)
       const line = await box(page.locator('[data-arrival]'))
