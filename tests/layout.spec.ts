@@ -1,19 +1,19 @@
-import type { Page } from '@playwright/test'
-import { arrived, box, expect, scrollToEnd, test, widths } from './fixtures'
+import {
+  arrived,
+  box,
+  captureFullPage,
+  expect,
+  loadImages,
+  scrollToEnd,
+  test,
+  widths,
+} from './fixtures'
 
 const content = 1248
 
 test.use({ reducedMotion: 'reduce' })
 
 const margin = (width: number) => (width >= 1440 ? (width - content) / 2 : width >= 1024 ? 96 : 24)
-
-async function loadImages(page: Page) {
-  for (const image of await page.locator('img').all()) {
-    await image.scrollIntoViewIfNeeded()
-    await expect.poll(() => image.evaluate((img: HTMLImageElement) => img.complete)).toBe(true)
-  }
-  await page.evaluate(() => window.scrollTo(0, 0))
-}
 
 for (const scheme of ['light', 'dark'] as const) {
   for (const width of widths) {
@@ -49,11 +49,7 @@ for (const scheme of ['light', 'dark'] as const) {
         expect((await box(paragraph)).width).toBeLessThanOrEqual(640)
       }
 
-      await loadImages(page)
-      await page.screenshot({
-        path: `screenshots/home-${scheme}-${width}.png`,
-        fullPage: true,
-      })
+      await captureFullPage(page, `home-${scheme}-${width}`)
     })
   }
 }

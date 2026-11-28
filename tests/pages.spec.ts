@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises'
 import type { Page } from '@playwright/test'
 import { email, linkedin, malt } from '@/site'
-import { arrived, box, expect, footer, nbsp, test, widths } from './fixtures'
+import { arrived, box, captureFullPage, expect, footer, nbsp, test, widths } from './fixtures'
 
 const header = {
   390: `
@@ -331,10 +331,7 @@ test.describe('captured', () => {
             await page.setViewportSize({ width, height: 900 })
             await page.goto(path)
             expect((await makeAxeBuilder().analyze()).violations).toEqual([])
-            await page.screenshot({
-              path: `screenshots/${name}-${scheme}-${width}.png`,
-              fullPage: true,
-            })
+            await captureFullPage(page, `${name}-${scheme}-${width}`)
           })
         }
       }

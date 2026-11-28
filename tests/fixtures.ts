@@ -36,6 +36,27 @@ export async function arrived(page: Page) {
   )
 }
 
+export async function loadImages(page: Page) {
+  for (const image of await page.locator('img').all()) {
+    await image.scrollIntoViewIfNeeded()
+    await expect.poll(() => image.evaluate((img: HTMLImageElement) => img.complete)).toBe(true)
+  }
+  await page.evaluate(() => window.scrollTo(0, 0))
+}
+
+// CI uploads no screenshots/: the captures only serve a look on this machine.
+const capturing = !process.env['CI']
+
+export async function capture(target: Page | Locator, name: string) {
+  if (capturing) await target.screenshot({ path: `screenshots/${name}.png` })
+}
+
+export async function captureFullPage(page: Page, name: string) {
+  if (!capturing) return
+  await loadImages(page)
+  await page.screenshot({ path: `screenshots/${name}.png`, fullPage: true })
+}
+
 // By wheel steps, not one jump, so that every block on the way reveals.
 export async function scrollToEnd(page: Page, settle = async () => {}) {
   // WebKit drops a wheel over the header while it arrives.

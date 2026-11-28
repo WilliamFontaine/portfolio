@@ -1,5 +1,5 @@
 import type { Locator, Page } from '@playwright/test'
-import { box, expect, test } from './fixtures'
+import { box, capture, expect, test } from './fixtures'
 
 const sky = (page: Page) => page.locator('#top [data-arrival]')
 const reading = (page: Page) => page.locator('[data-reading]')
@@ -400,7 +400,7 @@ test.describe('with motion', () => {
         await page.goto('/')
         await settleArrival(page)
         expect((await makeAxeBuilder().analyze()).violations).toEqual([])
-        await page.screenshot({ path: `screenshots/motion-final-${scheme}-${browserName}.png` })
+        await capture(page, `motion-final-${scheme}-${browserName}`)
       })
     }
 
@@ -425,7 +425,7 @@ test.describe('with motion', () => {
       for (const other of await line.locator('a:not([data-say]) > span:last-child').all()) {
         await expect(other).toHaveCSS('opacity', '0')
       }
-      await page.screenshot({ path: `screenshots/motion-stage-${browserName}.png` })
+      await capture(page, `motion-stage-${browserName}`)
       await page.clock.runFor(1600)
       await expect(mark).not.toHaveAttribute('data-say')
       await expect(name).toHaveCSS('opacity', '0')
@@ -550,9 +550,7 @@ test.describe('flow mask', () => {
           return animations.map((animation) => animation.currentTime)
         }, time)
         expect(times).toEqual([time, time, time, time])
-        await sky(page).screenshot({
-          path: `screenshots/motion-flow-${width}-${share * 100}-${browserName}.png`,
-        })
+        await capture(sky(page), `motion-flow-${width}-${share * 100}-${browserName}`)
       })
     }
   }
