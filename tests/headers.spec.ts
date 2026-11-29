@@ -11,6 +11,7 @@ const security = {
 for (const [label, path, status] of [
   ['a page', '/', 200],
   ['the 404 page', '/inexistant/', 404],
+  ['a missing asset', '/_astro/missing.css', 404],
   ['a redirect', '/colophon', 307],
 ] as const) {
   test(`${label} carries each security header once`, async ({ request }) => {
@@ -29,8 +30,21 @@ test('a fingerprinted asset is cached for a year', async ({ page, request }) => 
   const href = await page.locator('link[rel="stylesheet"]').getAttribute('href')
   expect(href).toMatch(/^\/_astro\//)
   const response = await request.get(href as string)
+  expect(response.status()).toBe(200)
+  expect(response.headers()['content-type']).toMatch(/^text\/css/)
   expect(response.headers()['cache-control']).toBe('public, max-age=31536000, immutable')
 })
+
+for (const [label, headers] of [
+  ['fetched', {}],
+  ['opened', { 'sec-fetch-mode': 'navigate' }],
+] as const) {
+  test(`a missing asset ${label} is never stored`, async ({ request }) => {
+    const response = await request.get('/_astro/missing.css', { headers })
+    expect(response.status()).toBe(404)
+    expect(response.headers()['cache-control']).toBe('no-store')
+  })
+}
 
 test('a page keeps the default revalidating cache', async ({ request }) => {
   const response = await request.get('/')

@@ -169,11 +169,15 @@ jobs:
       - id: verify
         timeout-minutes: 5
         run: |
+          css=$(grep -o '/_astro/[^"]*\.css' dist/index.html | head -n 1)
           for _ in $(seq 40); do
-            curl -sf --compressed "$BASE_URL" | cmp -s - dist/index.html && exec pnpm test:edge
+            curl -sf --compressed "$BASE_URL" | cmp -s - dist/index.html \
+              && curl -sf --compressed "${BASE_URL%/}$css" | cmp -s - "dist$css" \
+              && curl -s --compressed "${BASE_URL%/}/inexistant/" | cmp -s - dist/404.html \
+              && exec pnpm test:edge
             sleep 3
           done
-          echo "$BASE_URL does not serve the deployed dist/index.html" >&2
+          echo "$BASE_URL does not serve the deployed home page, stylesheet and 404 page" >&2
           exit 1
       - if: failure() && steps.verify.outcome == 'failure'
         run: pnpm exec wrangler rollback --message "Post-deploy checks failed for $GITHUB_SHA"
