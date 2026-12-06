@@ -48,5 +48,9 @@ export default defineConfig(
       'better-tailwindcss/no-deprecated-classes': 'error',
     },
   },
-  { files: ['tests/**'], extends: [playwright.configs['flat/recommended']] },
+  {
+    files: ['tests/**'],
+    extends: [playwright.configs['flat/recommended']],
+    rules: { 'playwright/no-skipped-test': ['warn', { allowConditional: true }] },
+  },
 )

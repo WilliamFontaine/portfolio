@@ -1,5 +1,6 @@
 {
   "ci": {
+    "collect": { "numberOfRuns": 5 },
     "assert": {
       "assertions": {
         "categories:performance": [

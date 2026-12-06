@@ -326,8 +326,13 @@ test.describe('not found', () => {
   }
 })
 
-for (const width of [390, 1440]) {
-  test(`the legal contact email lines up with its label at ${width}px`, async ({ page }) => {
+for (const [width, stacked] of [
+  [390, true],
+  [1440, false],
+] as const) {
+  test(`the legal contact email ${stacked ? 'sits under' : 'lines up with'} its label at ${width}px`, async ({
+    page,
+  }) => {
     await page.setViewportSize({ width, height: 900 })
     await page.goto('/mentions-legales/')
     const field = page.locator('dt', { hasText: 'Contact' }).locator('..')
@@ -340,7 +345,7 @@ for (const width of [390, 1440]) {
         return range.getClientRects()[0]!.top
       })
     const label = field.locator('dt')
-    if (width >= 1024) expect(await textTop(link)).toBe(await textTop(label))
+    expect(Math.sign((await textTop(link)) - (await textTop(label)))).toBe(Number(stacked))
     expect((await box(field)).height).toBe((await box(other)).height)
     // The tap target still reaches 44 px around the link.
     const { x, y, width: w, height: h } = await box(link)

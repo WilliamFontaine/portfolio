@@ -7,3 +7,4 @@ screenshots/
 .lighthouseci/
 .DS_Store
 playwright-report/
+.claude/settings.local.json
