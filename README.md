@@ -4,7 +4,7 @@ Site personnel de William Fontaine, développeur web full-stack freelance. Astro
 
 ## Démarrer
 
-Node 26.13.1 (`.nvmrc`) et pnpm 12 (champ `packageManager`, sans Corepack).
+Node 26 (`.nvmrc`) et pnpm 12 (champ `packageManager`, sans Corepack).
 
 ```bash
 pnpm install
