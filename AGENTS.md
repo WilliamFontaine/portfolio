@@ -34,7 +34,7 @@ Astro ne réserve que `src/pages/` ; le reste est rangé par rôle, importé par
 
 ## Tests visuels
 
-`tests/visual.spec.ts` (projet `visual`, hors `pnpm verify`) compare 10 captures du site construit aux images de `tests/visual.spec.ts-snapshots/` : accueil à 390 et 1440 px dans les deux thèmes, colophon, mentions légales, 404 et boîte de partage de la bannière. Elles ne se rendent à l'identique que dans l'image `mcr.microsoft.com/playwright` à la version de `@playwright/test` (la CI y tourne, `ci.yml`) : en local, passer par Docker (colima), le dépôt sous `$HOME`, `node_modules` Linux dans un volume nommé.
+`tests/visual.spec.ts` (projet `visual`, hors `pnpm verify`) compare 10 captures du site construit aux images de `tests/visual.spec.ts-snapshots/` : accueil à 390 et 1440 px dans les deux thèmes, colophon, mentions légales, 404 et boîte de partage de la bannière. Elles ne se rendent à l'identique que dans l'image `mcr.microsoft.com/playwright` à la version de `@playwright/test` (la CI y tourne, `ci.yml`) : en local, passer par Docker (OrbStack), `node_modules` Linux dans un volume nommé.
 
 Les références se régénèrent à un changement de design voulu et à chaque montée de Playwright (Renovate monte ensemble le paquet et l'étiquette de l'image). Une seule commande, qui lit l'image et pnpm dans `package.json`, avec `--update-snapshots` pour régénérer et sans pour comparer :
 
