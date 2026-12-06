@@ -59,10 +59,11 @@ test('the line never doubles back on itself', async ({ page }) => {
   await page.goto('/')
   const d = (await page.locator('#top svg[data-sky] path').last().getAttribute('d'))!
   const numbers = d.match(/-?[\d.]+/g)!.map(Number)
-  const backwards: number[] = []
-  for (let i = 2; i + 5 < numbers.length; i += 6) {
-    const [x0, c1, c2, x1] = [numbers[i - 2]!, numbers[i]!, numbers[i + 2]!, numbers[i + 4]!]
-    if (c1 < x0 || c1 > x1 || c2 < x0 || c2 > x1) backwards.push(x1)
-  }
+  const segments = Array.from({ length: Math.floor((numbers.length - 2) / 6) }, (_, k) =>
+    numbers.slice(6 * k, 6 * k + 7),
+  )
+  const backwards = segments
+    .filter(([x0, , c1, , c2, , x1]) => c1! < x0! || c1! > x1! || c2! < x0! || c2! > x1!)
+    .map((segment) => segment[6])
   expect(backwards).toEqual([])
 })

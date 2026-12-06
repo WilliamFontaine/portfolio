@@ -193,7 +193,7 @@ for (const [width, wide] of [
     const facts = await card.getByRole('list').boundingBox()
     expect(facts!.y < portrait!.y + portrait!.height).toBe(wide)
     const pitch = await page.locator('#top h1').locator('..').boundingBox()
-    if (wide) expect((await card.boundingBox())!.width).toBe(pitch!.width)
+    expect((await card.boundingBox())!.width).toBe(pitch!.width)
   })
 }
 
