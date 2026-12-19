@@ -3,7 +3,7 @@
   "type": "module",
   "private": true,
   "engines": {
-    "node": "v26.14.0"
+    "node": "v26.15.0"
   },
   "scripts": {
     "dev": "astro dev",
@@ -21,12 +21,12 @@
     "lhci": "lhci autorun --collect.startServerCommand=\"pnpm serve\" --collect.startServerReadyTimeout=30000 --collect.url=http://127.0.0.1:8787/"
   },
   "dependencies": {
-    "@fontsource-variable/manrope": "5.3.0",
-    "@fontsource-variable/space-grotesk": "5.3.0",
+    "@fontsource-variable/manrope": "5.3.2",
+    "@fontsource-variable/space-grotesk": "5.3.1",
     "@phosphor-icons/core": "2.1.1",
     "@tailwindcss/vite": "4.3.5",
-    "astro": "7.4.14",
-    "simple-icons": "16.39.0",
+    "astro": "7.5.2",
+    "simple-icons": "16.41.0",
     "tailwindcss": "4.3.5"
   },
   "devDependencies": {
@@ -35,23 +35,23 @@
     "@commitlint/cli": "21.3.0",
     "@commitlint/config-conventional": "21.3.0",
     "@eslint/js": "10.0.1",
-    "@lhci/cli": "0.16.1",
-    "@playwright/test": "1.65.2",
-    "eslint": "10.16.0",
+    "@lhci/cli": "0.17.0",
+    "@playwright/test": "1.66.0",
+    "eslint": "10.17.0",
     "eslint-plugin-astro": "3.2.3",
-    "eslint-plugin-better-tailwindcss": "4.11.0",
-    "eslint-plugin-playwright": "2.12.2",
-    "html-validate": "11.25.0",
+    "eslint-plugin-better-tailwindcss": "4.12.0",
+    "eslint-plugin-playwright": "2.12.3",
+    "html-validate": "11.29.0",
     "husky": "9.1.7",
     "jiti": "2.7.0",
-    "knip": "6.52.0",
-    "lint-staged": "17.6.3",
-    "prettier": "3.10.2",
+    "knip": "6.56.2",
+    "lint-staged": "17.7.0",
+    "prettier": "3.10.3",
     "prettier-plugin-astro": "1.1.2",
     "prettier-plugin-tailwindcss": "0.8.1",
     "typescript": "6.0.3",
-    "typescript-eslint": "8.74.0",
-    "wrangler": "4.171.0"
+    "typescript-eslint": "8.76.0",
+    "wrangler": "4.174.0"
   },
   "lint-staged": {
     "*.{astro,ts,js}": [
@@ -59,5 +59,5 @@
     ],
     "*": "prettier --write --ignore-unknown --log-level warn"
   },
-  "packageManager": "pnpm@12.26.0"
+  "packageManager": "pnpm@12.29.0"
 }
