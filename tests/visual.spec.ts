@@ -20,6 +20,15 @@ for (const [name, path, width, scheme] of views) {
     await page.emulateMedia({ colorScheme: scheme })
     await page.setViewportSize({ width, height: 900 })
     await page.goto(path)
+    // A lazy image can still be blank when the full-page capture is taken.
+    await page.evaluate(() =>
+      Promise.all(
+        Array.from(document.images, (image) => {
+          image.loading = 'eager'
+          return image.decode()
+        }),
+      ),
+    )
     await expect(page).toHaveScreenshot(`${name}.png`, { fullPage: true })
   })
 }
