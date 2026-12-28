@@ -17,6 +17,16 @@
   "rangeStrategy": "pin",
   "prConcurrentLimit": 5,
   "timezone": "Europe/Paris",
+  "customManagers": [
+    {
+      "description": "L'image Docker suit la version npm de Playwright : son registre ne publie pas de dates, minimumReleaseAge la retiendrait toujours",
+      "customType": "regex",
+      "managerFilePatterns": ["/^\\.github/workflows/ci\\.yml$/"],
+      "matchStrings": ["mcr\\.microsoft\\.com/playwright:v(?<currentValue>[\\d.]+)-noble"],
+      "depNameTemplate": "@playwright/test",
+      "datasourceTemplate": "npm"
+    }
+  ],
   "packageRules": [
     {
       "description": "Écosystème Tailwind CSS",
@@ -31,7 +41,13 @@
     {
       "description": "Playwright et l'image Docker des tests visuels (même version, références à régénérer)",
       "groupName": "Playwright",
-      "matchPackageNames": ["@playwright/test", "mcr.microsoft.com/playwright"]
+      "matchPackageNames": ["@playwright/test"]
+    },
+    {
+      "description": "Image Playwright : suivie par customManagers, pas par le registre Docker",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["mcr.microsoft.com/playwright"],
+      "enabled": false
     },
     {
       "description": "Ne jamais auto-merger un bump mineur sur un paquet 0.x (un minor peut être cassant en semver 0.x)",

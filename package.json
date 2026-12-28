@@ -26,7 +26,7 @@
     "@fontsource-variable/space-grotesk": "5.3.1",
     "@phosphor-icons/core": "2.1.1",
     "@tailwindcss/vite": "4.3.5",
-    "astro": "7.5.2",
+    "astro": "7.5.3",
     "simple-icons": "16.41.0",
     "tailwindcss": "4.3.5"
   },
@@ -36,23 +36,23 @@
     "@commitlint/cli": "21.3.0",
     "@commitlint/config-conventional": "21.3.0",
     "@eslint/js": "10.0.1",
-    "@lhci/cli": "0.17.0",
-    "@playwright/test": "1.66.0",
+    "@lhci/cli": "0.18.0",
+    "@playwright/test": "1.66.1",
     "eslint": "10.17.0",
     "eslint-plugin-astro": "3.2.3",
     "eslint-plugin-better-tailwindcss": "4.12.0",
     "eslint-plugin-playwright": "2.12.3",
-    "html-validate": "11.29.0",
+    "html-validate": "11.30.0",
     "husky": "9.1.7",
     "jiti": "2.7.0",
-    "knip": "6.56.2",
-    "lint-staged": "17.7.0",
+    "knip": "6.58.0",
+    "lint-staged": "17.7.1",
     "prettier": "3.10.3",
     "prettier-plugin-astro": "1.1.2",
     "prettier-plugin-tailwindcss": "0.8.1",
     "typescript": "6.0.3",
-    "typescript-eslint": "8.76.0",
-    "wrangler": "4.174.0"
+    "typescript-eslint": "8.77.0",
+    "wrangler": "4.177.0"
   },
   "lint-staged": {
     "*.{astro,ts,js}": [
@@ -60,5 +60,5 @@
     ],
     "*": "prettier --write --ignore-unknown --log-level warn"
   },
-  "packageManager": "pnpm@12.29.0"
+  "packageManager": "pnpm@12.31.0"
 }
