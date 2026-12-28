@@ -2,7 +2,7 @@
 
 ## Projet
 
-Site personnel de William Fontaine (wfontaine.fr) : une page statique en français, générée par Astro et servie par Cloudflare Workers. Le dépôt est public. Ce fichier ne consigne que ce qui ne se devine pas et ce qui a déjà coûté une erreur ; le reste se lit dans le code.
+Site personnel de William Fontaine (wfontaine.fr) : un site statique en français, généré par Astro et servi par Cloudflare Workers. Le dépôt est public. Ce fichier ne consigne que ce qui ne se devine pas et ce qui a déjà coûté une erreur ; le reste se lit dans le code.
 
 La conception (identité, textes, maquette) vit dans le dépôt privé `freelance` de William. Les textes y sont validés avant d'arriver ici : on les recopie, on ne les réécrit pas.
 
@@ -25,7 +25,7 @@ Pour toute question Astro, interroger le serveur MCP de la doc (`.mcp.json`, `as
 Astro ne réserve que `src/pages/` ; le reste est rangé par rôle, importé par l'alias `@/` (`tsconfig.json`, `paths`).
 
 - `components/site/` : en-tête, pied de page, ligne de lecture ; `home/` : sections de l'accueil ; `annex/` : pages annexes ; `brand/` : ligne des Puys et monogramme (`panorama-180.json` à côté de `Skyline`, et `sky-flow.ts`, plugin Tailwind qui en tire le masque et les distances de l'arrivée du remplissage) ; `ui/` : briques génériques (`icons.ts` à côté d'`Icon`).
-- `data/` : les YAML des collections de contenu (`content.config.ts`). `scripts/reveal.ts` : apparition au défilement. `site.ts` : e-mail, liens et sections.
+- `data/` : les YAML des collections de contenu (`content.config.ts`). `scripts/reveal.ts` : apparition au défilement. `site.ts` : e-mail, liens, pages de service et sections.
 - `layouts/`, `styles/global.css`, `assets/` (images traitées par Astro).
 
 ## Recette
@@ -34,13 +34,15 @@ Astro ne réserve que `src/pages/` ; le reste est rangé par rôle, importé par
 
 ## Tests visuels
 
-`tests/visual.spec.ts` (projet `visual`, hors `pnpm verify`) compare 10 captures du site construit aux images de `tests/visual.spec.ts-snapshots/` : accueil à 390 et 1440 px dans les deux thèmes, colophon, mentions légales, 404 et boîte de partage de la bannière. Elles ne se rendent à l'identique que dans l'image `mcr.microsoft.com/playwright` à la version de `@playwright/test` (la CI y tourne, `ci.yml`) : en local, passer par Docker (OrbStack), `node_modules` Linux dans un volume nommé.
+`tests/visual.spec.ts` (projet `visual`, hors `pnpm verify`) compare 12 captures du site construit aux images de `tests/visual.spec.ts-snapshots/` : accueil à 390 et 1440 px dans les deux thèmes, page de service, colophon, mentions légales, 404 et boîte de partage de la bannière. Elles ne se rendent à l'identique que dans l'image `mcr.microsoft.com/playwright` à la version de `@playwright/test` (la CI y tourne, `ci.yml`) : en local, passer par Docker (OrbStack), `node_modules` Linux dans un volume nommé.
 
 Les références se régénèrent à un changement de design voulu et à chaque montée de Playwright (Renovate monte ensemble le paquet et l'étiquette de l'image). Une seule commande, qui lit l'image et pnpm dans `package.json`, avec `--update-snapshots` pour régénérer et sans pour comparer :
 
 ```sh
-docker run --rm --ipc=host --init -v "$PWD":/work -v portfolio-visual-nm:/work/node_modules -w /work -e PNPM="$(node -p "require('./package.json').packageManager")" "mcr.microsoft.com/playwright:v$(node -p "require('./package.json').devDependencies['@playwright/test']")-noble" sh -c 'npm i -g "$PNPM" && pnpm install --frozen-lockfile && CI=1 pnpm exec playwright test --project=visual --update-snapshots'
+docker run --rm --ipc=host --init -v "$PWD":/work -v portfolio-visual-nm:/work/node_modules -w /work -e pnpm_config_engine_strict=false -e PNPM="$(node -p "require('./package.json').packageManager")" "mcr.microsoft.com/playwright:v$(node -p "require('./package.json').devDependencies['@playwright/test']")-noble" sh -c 'npm i -g "$PNPM" && pnpm install --frozen-lockfile && CI=1 pnpm exec playwright test --project=visual --update-snapshots'
 ```
+
+`engine_strict` est relâché parce que le Node de l'image suit celle de Playwright, pas `.nvmrc`.
 
 Le diff des PNG se relit dans la PR avant de fusionner.
 

@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises'
 import type { Page } from '@playwright/test'
-import { email, linkedin, malt } from '@/site'
+import { email, github, linkedin, malt } from '@/site'
 import { arrived, box, captureFullPage, expect, footer, nbsp, test, widths } from './fixtures'
 
 const header = {
@@ -28,6 +28,36 @@ const header = {
 }
 
 const mains = {
+  '/logiciel-metier/': `
+    - main:
+      - link "Retour à l'accueil":
+        - /url: /
+      - heading "Un logiciel métier sur mesure, à Clermont-Ferrand et partout en France" [level=1]
+      - heading "Pour qui" [level=2]
+      - heading "Comment je travaille" [level=2]
+      - heading "Après la mise en production" [level=2]
+      - heading "TerrAgree, un exemple" [level=2]
+      - paragraph:
+        - link "Voir cette réalisation":
+          - /url: /#terragree
+      - heading "Mon expérience" [level=2]
+      - link "M'écrire":
+        - /url: /#contact
+  `,
+  '/developpeur-startup/': `
+    - main:
+      - link "Retour à l'accueil":
+        - /url: /
+      - heading "Un développeur freelance pour construire votre produit" [level=1]
+      - heading "Partir de zéro" [level=2]
+      - heading "Rejoindre une petite équipe" [level=2]
+      - paragraph:
+        - link "Voir cette réalisation":
+          - /url: /#neogo
+      - heading "Les technos" [level=2]
+      - link "M'écrire":
+        - /url: /#contact
+  `,
   '/colophon/': `
     - main:
       - link "Retour à l'accueil":
@@ -62,6 +92,14 @@ const mains = {
   `,
 }
 
+const indexed = [
+  '/',
+  '/logiciel-metier/',
+  '/developpeur-startup/',
+  '/colophon/',
+  '/mentions-legales/',
+]
+
 async function fields(page: Page) {
   const terms = await page.getByRole('term').allInnerTexts()
   const definitions = await page.getByRole('definition').allInnerTexts()
@@ -70,7 +108,7 @@ async function fields(page: Page) {
 
 test('each page has its own title, its canonical URL and a short description', async ({ page }) => {
   const titles: string[] = []
-  for (const path of ['/', '/colophon/', '/mentions-legales/']) {
+  for (const path of indexed) {
     await page.goto(path)
     const title = await page.title()
     const description = await page.locator('meta[name="description"]').getAttribute('content')
@@ -87,7 +125,7 @@ test('each page has its own title, its canonical URL and a short description', a
   expect(new Set(titles).size).toBe(titles.length)
 })
 
-for (const path of ['/colophon/', '/mentions-legales/'] as const) {
+for (const path of Object.keys(mains) as (keyof typeof mains)[]) {
   for (const width of [390, 1440] as const) {
     test(`${path} aria snapshot at ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 })
@@ -224,7 +262,7 @@ test.describe('banner page', () => {
 })
 
 test('no page links to the banner', async ({ page }) => {
-  for (const path of ['/', '/colophon/', '/mentions-legales/']) {
+  for (const path of indexed) {
     await page.goto(path)
     await expect(page.locator('a[href*="banniere"]')).toHaveCount(0)
   }
@@ -238,7 +276,22 @@ test('robots.txt is served as committed and disallows nothing', async ({ request
   expect(body).not.toMatch(/disallow/i)
 })
 
-test('home carries absolute share metadata and a Person JSON-LD', async ({ page }) => {
+test('robots.txt leads to a sitemap of every indexable page and nothing else', async ({
+  request,
+}) => {
+  const read = async (path: string) => {
+    const response = await request.get(path)
+    expect(response.status()).toBe(200)
+    return response.text()
+  }
+  const paths = (xml: string) =>
+    [...xml.matchAll(/<loc>https:\/\/wfontaine\.fr([^<]+)/g)].map((m) => m[1]!)
+  const index = /^Sitemap: https:\/\/wfontaine\.fr(.+)$/m.exec(await read('/robots.txt'))![1]!
+  const [sitemap] = paths(await read(index))
+  expect(paths(await read(sitemap!)).sort()).toEqual([...indexed].sort())
+})
+
+test('home carries absolute share metadata and its JSON-LD', async ({ page }) => {
   await page.goto('/')
   await arrived(page)
   const meta = (key: string) => page.locator(`meta[property="${key}"], meta[name="${key}"]`)
@@ -254,16 +307,28 @@ test('home carries absolute share metadata and a Person JSON-LD', async ({ page 
 
   const scripts = page.locator('script[type="application/ld+json"]')
   await expect(scripts).toHaveCount(1)
-  const person = JSON.parse((await scripts.textContent())!)
-  expect(person).toEqual({
+  const data = JSON.parse((await scripts.textContent())!)
+  expect(data).toEqual({
     '@context': 'https://schema.org',
-    '@type': 'Person',
-    name: 'William Fontaine',
-    jobTitle: 'Développeur full-stack freelance',
-    url: 'https://wfontaine.fr/',
-    image: expect.stringMatching(/^https:\/\/wfontaine\.fr\/_astro\/.+/),
-    sameAs: [linkedin, malt],
+    '@graph': [
+      { '@type': 'WebSite', name: 'William Fontaine', url: 'https://wfontaine.fr/' },
+      {
+        '@type': 'Person',
+        name: 'William Fontaine',
+        jobTitle: 'Développeur full-stack freelance',
+        url: 'https://wfontaine.fr/',
+        image: expect.stringMatching(/^https:\/\/wfontaine\.fr\/_astro\/.+/),
+        address: {
+          '@type': 'PostalAddress',
+          addressLocality: 'Clermont-Ferrand',
+          addressRegion: 'Auvergne-Rhône-Alpes',
+          addressCountry: 'FR',
+        },
+        sameAs: [linkedin, malt, github],
+      },
+    ],
   })
+  const person = data['@graph'][1]
   // Search engines match the plain hyphen: only the visible line binds « full-stack ».
   await expect(
     page.getByRole('complementary', { name: 'En bref' }).getByRole('paragraph').nth(1),
@@ -369,6 +434,8 @@ test.describe('captured', () => {
   test.use({ reducedMotion: 'reduce' })
 
   for (const [name, path, notFound] of [
+    ['logiciel-metier', '/logiciel-metier/', false],
+    ['developpeur-startup', '/developpeur-startup/', false],
     ['colophon', '/colophon/', false],
     ['mentions', '/mentions-legales/', false],
     ['404', '/inexistant/', true],

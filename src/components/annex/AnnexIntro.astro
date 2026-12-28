@@ -5,11 +5,10 @@ import Label from '@/components/ui/Label.astro'
 
 interface Props {
   label: string
-  title: string
   lead?: string
 }
 
-const { label, title, lead } = Astro.props
+const { label, lead } = Astro.props
 ---
 
 <section class="pt-12 pb-8 md:pt-24 md:pb-12">
@@ -19,7 +18,9 @@ const { label, title, lead } = Astro.props
         Retour à&nbsp;l'accueil
       </ActionLink>
       <Label>{label}</Label>
-      <h1 class="text-h1-compact md:text-h1">{title}</h1>
+      <h1 class="text-h1-compact md:text-h1">
+        <slot />
+      </h1>
       {lead && <p class="text-lead-compact md:text-lead">{lead}</p>}
     </div>
   </Container>

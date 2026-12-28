@@ -1,0 +1,59 @@
+---
+import AnnexIntro from '@/components/annex/AnnexIntro.astro'
+import AnnexSection from '@/components/annex/AnnexSection.astro'
+import ButtonLink from '@/components/ui/ButtonLink.astro'
+import Container from '@/components/ui/Container.astro'
+import Footer from '@/components/site/Footer.astro'
+import Header from '@/components/site/Header.astro'
+import ProjectPrompt from '@/components/ui/ProjectPrompt.astro'
+import TextLink from '@/components/ui/TextLink.astro'
+import Base from '@/layouts/Base.astro'
+---
+
+<Base
+  title="Développeur freelance pour startup · William Fontaine"
+  description="Développeur full-stack freelance à Clermont-Ferrand, je construis ou fais grandir le produit web des startups qui ont peu ou pas d'équipe tech."
+>
+  <Header />
+  <main>
+    <AnnexIntro
+      label="Startup"
+      lead={
+        "Vous avez un produit à\u00a0lancer ou à\u00a0faire grandir, et peu ou pas d'équipe tech. Je peux le construire avec vous, ou rejoindre ceux qui y travaillent déjà."
+      }
+    >
+      Un développeur freelance pour construire votre produit
+    </AnnexIntro>
+    <Container class="pb-14 md:pb-28">
+      <AnnexSection icon="rocket-launch" title="Partir de zéro">
+        <p>
+          On choisit d'abord ce que la première version doit faire, puis je la développe et je la
+          mets en production. J'ai suivi ce chemin sur mes propres produits. Quoi Regarder, cofondé
+          avec un associé, a eu 2&nbsp;771 utilisateurs sans publicité. ComWave, que j'ai conçu et
+          développé seul, avait son abonnement payant intégré. Les deux sont arrêtés aujourd'hui.
+        </p>
+      </AnnexSection>
+      <AnnexSection icon="check-circle" title="Rejoindre une petite équipe">
+        <p>
+          NEOGO est une startup clermontoise qui compare les trajets de porte à&nbsp;porte. Je l'ai
+          rejointe quelques semaines avant son lancement public. J'ai développé des fonctionnalités
+          de son application mobile, puis des évolutions du comparateur web, aux côtés du lead dev.
+          Chaque livraison est arrivée à&nbsp;la date annoncée.
+        </p>
+        <p>
+          <TextLink href="/#neogo">Voir cette réalisation</TextLink>
+        </p>
+      </AnnexSection>
+      <AnnexSection icon="code-block" title="Les technos">
+        <p>
+          React et Next.js chez NEOGO, Vue et Nuxt sur mes produits, Java et Spring Boot quand le
+          projet demande un backend plus lourd.
+        </p>
+      </AnnexSection>
+      <ProjectPrompt question={'Un produit à\u00a0construire ou à\u00a0faire grandir'}>
+        <ButtonLink href="/#contact">M'écrire</ButtonLink>
+      </ProjectPrompt>
+    </Container>
+  </main>
+  <Footer />
+</Base>

@@ -17,6 +17,12 @@ export const footer = `
   - contentinfo:
     - list:
       - listitem:
+        - link "Logiciel métier sur mesure":
+          - /url: /logiciel-metier/
+      - listitem:
+        - link "Développeur pour startup":
+          - /url: /developpeur-startup/
+      - listitem:
         - link "Comment ce site est fait":
           - /url: /colophon/
       - listitem:

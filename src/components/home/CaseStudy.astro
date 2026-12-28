@@ -1,6 +1,8 @@
 ---
 import { Picture } from 'astro:assets'
 import { getEntries, type CollectionEntry } from 'astro:content'
+import { services } from '@/site'
+import ActionLink from '@/components/ui/ActionLink.astro'
 import Icon from '@/components/ui/Icon.astro'
 import Label from '@/components/ui/Label.astro'
 import { reveal, stagger } from '@/scripts/reveal'
@@ -78,5 +80,8 @@ const sizes = `(min-width: 1440px) ${Math.ceil(widest * wide)}px, (min-width: 10
         ))}
       </ul>
     </div>
+    <ActionLink href={`/${data.service}/`} class="self-start">
+      {services[data.service]}
+    </ActionLink>
   </div>
 </article>

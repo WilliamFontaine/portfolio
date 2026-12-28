@@ -1,7 +1,7 @@
 ---
 import { getImage, Picture } from 'astro:assets'
 import portrait from '@/assets/portrait.png'
-import { linkedin, malt } from '@/site'
+import { github, linkedin, malt } from '@/site'
 import ActionLink from '@/components/ui/ActionLink.astro'
 import ButtonLink from '@/components/ui/ButtonLink.astro'
 import Container from '@/components/ui/Container.astro'
@@ -12,14 +12,25 @@ import Skyline from '@/components/brand/Skyline.astro'
 const name = 'William Fontaine'
 const job = 'Développeur full-stack freelance'
 const photo = await getImage({ src: portrait, format: 'webp', width: 240 })
-const person = {
+const structuredData = {
   '@context': 'https://schema.org',
-  '@type': 'Person',
-  name,
-  jobTitle: job,
-  url: Astro.site,
-  image: new URL(photo.src, Astro.site),
-  sameAs: [linkedin, malt],
+  '@graph': [
+    { '@type': 'WebSite', name, url: Astro.site },
+    {
+      '@type': 'Person',
+      name,
+      jobTitle: job,
+      url: Astro.site,
+      image: new URL(photo.src, Astro.site),
+      address: {
+        '@type': 'PostalAddress',
+        addressLocality: 'Clermont-Ferrand',
+        addressRegion: 'Auvergne-Rhône-Alpes',
+        addressCountry: 'FR',
+      },
+      sameAs: [linkedin, malt, github],
+    },
+  ],
 }
 
 const facts = [
@@ -87,4 +98,4 @@ const facts = [
   </Container>
   <Skyline variant="fill" id="hero" class="mt-8 h-sky-hero-compact md:mt-hero-sky lg:h-sky-hero" />
 </section>
-<script type="application/ld+json" set:html={JSON.stringify(person)} />
+<script type="application/ld+json" set:html={JSON.stringify(structuredData)} />

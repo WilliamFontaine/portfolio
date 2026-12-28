@@ -1,9 +1,11 @@
+import sitemap from '@astrojs/sitemap'
 import tailwindcss from '@tailwindcss/vite'
 import { defineConfig, fontProviders, svgoOptimizer } from 'astro/config'
 
 export default defineConfig({
   site: 'https://wfontaine.fr',
   trailingSlash: 'always',
+  integrations: [sitemap({ filter: (page) => !page.endsWith('/banniere/') })],
   security: {
     csp: {
       directives: [

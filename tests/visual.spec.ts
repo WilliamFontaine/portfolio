@@ -7,6 +7,8 @@ const views = [
   ['home-390-dark', '/', 390, 'dark'],
   ['home-1440-light', '/', 1440, 'light'],
   ['home-1440-dark', '/', 1440, 'dark'],
+  ['service-1440-light', '/logiciel-metier/', 1440, 'light'],
+  ['service-390-dark', '/logiciel-metier/', 390, 'dark'],
   ['colophon-1440-light', '/colophon/', 1440, 'light'],
   ['colophon-390-dark', '/colophon/', 390, 'dark'],
   ['legal-1440-light', '/mentions-legales/', 1440, 'light'],

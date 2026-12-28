@@ -1,6 +1,7 @@
 import { defineCollection, reference } from 'astro:content'
 import { file } from 'astro/loaders'
 import { z } from 'astro/zod'
+import { services } from '@/site'
 import { simple } from '@/components/ui/icons'
 
 const stack = defineCollection({
@@ -23,6 +24,7 @@ const cases = defineCollection({
       done: z.string(),
       today: z.string(),
       stack: z.array(reference('stack')),
+      service: z.enum(Object.keys(services) as (keyof typeof services)[]),
       photo: image(),
       alt: z.string(),
       credit: z.string(),
