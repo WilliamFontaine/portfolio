@@ -63,6 +63,8 @@ const visibleTexts = (page: Page) =>
 
 for (const [name, path, notFound] of [
   ['home', '/', false],
+  ['business software', '/logiciel-metier/', false],
+  ['startup', '/developpeur-startup/', false],
   ['colophon', '/colophon/', false],
   ['legal notice', '/mentions-legales/', false],
   ['banner', '/banniere/', false],

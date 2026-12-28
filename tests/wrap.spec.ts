@@ -26,6 +26,8 @@ const loneWord = (heading: Locator) =>
 
 for (const [name, path, notFound] of [
   ['home', '/', false],
+  ['business software', '/logiciel-metier/', false],
+  ['startup', '/developpeur-startup/', false],
   ['colophon', '/colophon/', false],
   ['legal notice', '/mentions-legales/', false],
   ['404', '/inexistant/', true],

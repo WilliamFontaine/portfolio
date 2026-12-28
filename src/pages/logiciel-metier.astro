@@ -1,0 +1,73 @@
+---
+import AnnexIntro from '@/components/annex/AnnexIntro.astro'
+import AnnexSection from '@/components/annex/AnnexSection.astro'
+import ButtonLink from '@/components/ui/ButtonLink.astro'
+import Container from '@/components/ui/Container.astro'
+import Footer from '@/components/site/Footer.astro'
+import Header from '@/components/site/Header.astro'
+import ProjectPrompt from '@/components/ui/ProjectPrompt.astro'
+import TextLink from '@/components/ui/TextLink.astro'
+import Base from '@/layouts/Base.astro'
+---
+
+<Base
+  title="Logiciel métier sur mesure à Clermont-Ferrand · William Fontaine"
+  description="Je conçois et développe des logiciels métier sur mesure à Clermont-Ferrand, du besoin à la mise en production, et je m'en occupe ensuite."
+>
+  <Header />
+  <main>
+    <AnnexIntro
+      label="Logiciel métier"
+      lead="Je suis développeur freelance. Je construis des logiciels pour des entreprises qui n'ont pas d'équipe tech, et je reste là une fois qu'ils sont en service."
+    >
+      Un logiciel métier sur mesure, <span class="whitespace-nowrap">à&nbsp;Clermont-Ferrand</span>
+      {' et partout en France'}
+    </AnnexIntro>
+    <Container class="pb-14 md:pb-28">
+      <AnnexSection icon="target" title="Pour qui">
+        <p>
+          Votre outil actuel ne suit plus votre façon de travailler, ou aucun logiciel du marché ne
+          lui correspond. Vous savez ce dont vos équipes ont besoin, mais personne chez vous ne peut
+          le développer.
+        </p>
+      </AnnexSection>
+      <AnnexSection icon="code-block" title="Comment je travaille">
+        <p>
+          Je commence par comprendre votre métier. On décide ensemble de ce qui doit exister en
+          premier, puis on fait le point chaque semaine.
+        </p>
+        <p>
+          À&nbsp;la fin de chaque sprint, je vous montre ce qui est fait dans le logiciel lui-même.
+          Vous corrigez le tir à&nbsp;ce moment-là, sans attendre la livraison finale. Je forme
+          aussi les utilisateurs.
+        </p>
+      </AnnexSection>
+      <AnnexSection icon="rocket-launch" title="Après la mise en production">
+        <p>
+          Je m'occupe du déploiement, puis du suivi au quotidien et des nouvelles fonctionnalités.
+          Vous gardez le même interlocuteur.
+        </p>
+      </AnnexSection>
+      <AnnexSection icon="check-circle" title="TerrAgree, un exemple">
+        <p>
+          TerrAgree gère et vend des forêts pour le compte de leurs propriétaires. J'ai construit de
+          zéro le logiciel qui remplace son ancien outil. Il est en production depuis
+          juillet&nbsp;2026, ses équipes l'utilisent chaque jour et je m'en occupe toujours.
+        </p>
+        <p>
+          <TextLink href="/#terragree">Voir cette réalisation</TextLink>
+        </p>
+      </AnnexSection>
+      <AnnexSection icon="briefcase" title="Mon expérience">
+        <p>
+          Avant le freelance, j'ai passé trois ans chez NEO-FUGU sur un ERP utilisé par des maisons
+          du luxe comme Dior. Je travaille surtout avec Java, Spring Boot, Angular et PostgreSQL.
+        </p>
+      </AnnexSection>
+      <ProjectPrompt question={'Un logiciel métier à\u00a0construire'}>
+        <ButtonLink href="/#contact">M'écrire</ButtonLink>
+      </ProjectPrompt>
+    </Container>
+  </main>
+  <Footer />
+</Base>

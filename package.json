@@ -21,6 +21,7 @@
     "lhci": "lhci autorun --collect.startServerCommand=\"pnpm serve\" --collect.startServerReadyTimeout=30000 --collect.url=http://127.0.0.1:8787/"
   },
   "dependencies": {
+    "@astrojs/sitemap": "3.7.8",
     "@fontsource-variable/manrope": "5.3.2",
     "@fontsource-variable/space-grotesk": "5.3.1",
     "@phosphor-icons/core": "2.1.1",
