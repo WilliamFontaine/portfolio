@@ -51,6 +51,8 @@ Le diff des PNG se relit dans la PR avant de fusionner.
 Le job `deploy` (push sur `main`, ou `workflow_dispatch`) vit dans l'environnement GitHub `production`, limité à la branche `main` : un déploiement lancé depuis une autre branche échoue à cette porte. Après un push sur `main`, il attend que le site en ligne serve exactement `dist/index.html` puis lance `pnpm test:edge` ; s'il échoue, il exécute `wrangler rollback` vers le déploiement précédent et le run reste rouge.
 Le HTML servi par Cloudflare n'a pas d'ETag (seuls les fichiers statiques en portent) : il se revalide par `max-age=0, must-revalidate` et se retélécharge en entier, ce qui est accepté vu sa taille.
 
+À la main : tableau de bord Cloudflare (Workers & Pages, le Worker, Deployments, menu de la version, Rollback) ou `pnpm exec wrangler rollback <version-id> --message "<raison>"`. Les versions déployées se listent par `pnpm exec wrangler deployments list` (`versions list` mêle aussi les préversions des PR) ; la version se retrouve par son tag, le SHA du commit déployé. Ensuite, une PR de revert : sinon le déploiement suivant remet la version fautive. Seules les 100 dernières versions comptent, préversions comprises, et celles de plus de 30 jours peuvent être supprimées.
+
 ## Zone Cloudflare
 
 Réglages dont le site dépend, faits dans le tableau de bord (pas dans le dépôt) :
@@ -61,8 +63,6 @@ Réglages dont le site dépend, faits dans le tableau de bord (pas dans le dép�
 - Le HSTS de la zone reste à Off : l'en-tête vient de `public/_headers`.
 
 La fixture automatique de Playwright relève toute requête `/cdn-cgi/`, tout cookie et toute erreur de console : `pnpm test:edge` contre le site en ligne détecte une injection réactivée.
-
-À la main : tableau de bord Cloudflare (Workers & Pages, le Worker, Deployments, menu de la version, Rollback) ou `pnpm exec wrangler rollback <version-id> --message "<raison>"`. Les versions déployées se listent par `pnpm exec wrangler deployments list` (`versions list` mêle aussi les préversions des PR) ; la version se retrouve par son tag, le SHA du commit déployé. Ensuite, une PR de revert : sinon le déploiement suivant remet la version fautive. Seules les 100 dernières versions comptent, préversions comprises, et celles de plus de 30 jours peuvent être supprimées.
 
 ## Règles
 
@@ -85,3 +85,12 @@ La fixture automatique de Playwright relève toute requête `/cdn-cgi/`, tout co
 - `public/signature/` : les images de la signature mail de William, appelées par leur URL depuis chaque mail envoyé. Ni renommer ni déplacer.
 - Sous un agent, `astro dev` d'Astro 7 se détache (`ASTRO_DEV_BACKGROUND`) et s'arrête par `pnpm exec astro dev stop`.
 - `prefers-reduced-motion` vaut aussi à l'impression, où rien ne défile : un état caché en attente (`data-pending`) ou une arrivée en pause se garde par `not-print:`, sinon il s'imprime vide (`motion.spec.ts`).
+
+## Méthode
+
+La méthode est [Superpowers](https://github.com/obra/superpowers), un plugin installé dans l'agent. Ces règles priment sur ses skills :
+
+- Une petite correction sans point ouvert se fait directement, sans design ni plan. Un changement de mise en page se valide d'abord sur une maquette.
+- Les designs et les plans restent dans `docs/superpowers/`, ignoré par git : le dépôt est public.
+- Une seule revue du changement fini, par un agent qui ne l'a pas écrit et qui cherche à le casser. Puis `pnpm verify` sur l'état final et une PR vers `main`, seule sortie : fusionner met le site en ligne, c'est William qui le fait.
+- Ce qui a coûté du temps sans être écrit ici devient une issue `lesson`. La deuxième fois, un test, un lint ou une règle qui en remplace une autre.

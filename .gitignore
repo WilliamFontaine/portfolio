@@ -8,3 +8,6 @@ screenshots/
 .DS_Store
 playwright-report/
 .claude/settings.local.json
+
+# Documents de travail
+docs/superpowers/
